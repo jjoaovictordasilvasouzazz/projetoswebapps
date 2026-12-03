@@ -57,6 +57,9 @@ export default function App() {
   const [page, setPage] = useState('Início');
   const [query, setQuery] = useState('');
   const [stateFilter, setStateFilter] = useState('Todos');
+  const [googlePlaceName, setGooglePlaceName] = useState('');
+  const [googleCity, setGoogleCity] = useState('');
+  const [googleState, setGoogleState] = useState('');
   const [locations, setLocations] = useState(readLocations);
   const [diary, setDiary] = useState(() => {
     const saved = readArray('rei-diary');
@@ -100,6 +103,21 @@ export default function App() {
     installPrompt.prompt();
     await installPrompt.userChoice;
     setInstallPrompt(null);
+  }
+
+  function searchGooglePlaces(event) {
+    event.preventDefault();
+    if (!googleCity.trim()) return;
+    const searchTerms = [
+      googlePlaceName.trim() || 'pesqueiros de pesca esportiva',
+      googleCity.trim(),
+      googleState,
+      'Brasil'
+    ].filter(Boolean).join(', ');
+    const mapsUrl = new URL('https://www.google.com/maps/search/');
+    mapsUrl.searchParams.set('api', '1');
+    mapsUrl.searchParams.set('query', searchTerms);
+    window.open(mapsUrl.toString(), '_blank', 'noopener,noreferrer');
   }
 
   function addLocation(event) {
@@ -195,8 +213,33 @@ export default function App() {
         <span className="eyebrow">DIRETÓRIO NACIONAL</span>
         <h1>Encontre seu próximo pesqueiro</h1>
         <p className="muted">Os locais demonstrativos não são estabelecimentos confirmados.</p>
+        <form className="panel google-search-panel" onSubmit={searchGooglePlaces}>
+          <h2>Encontre pesqueiros no Google</h2>
+          <p>Digite o nome do pesqueiro e a cidade para consultar locais e informações atualizadas no Google Maps.</p>
+          <div className="google-search-fields">
+            <input
+              value={googlePlaceName}
+              onChange={event => setGooglePlaceName(event.target.value)}
+              placeholder="Nome do pesqueiro (opcional)"
+              aria-label="Nome do pesqueiro"
+            />
+            <input
+              required
+              value={googleCity}
+              onChange={event => setGoogleCity(event.target.value)}
+              placeholder="Cidade"
+              aria-label="Cidade do pesqueiro"
+            />
+            <select value={googleState} onChange={event => setGoogleState(event.target.value)} aria-label="Estado da cidade">
+              <option value="">Todos os estados</option>
+              {stateCodes.map(state => <option key={state} value={state}>{state}</option>)}
+            </select>
+          </div>
+          <button className="primary-button google-search-button" type="submit">Buscar no Google Maps <span aria-hidden="true">↗</span></button>
+          <small className="google-search-note">Os resultados são fornecidos pelo Google e abrirão em uma nova aba.</small>
+        </form>
         <div className="filters">
-          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por nome, cidade ou espécie..." aria-label="Buscar pesqueiros" />
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filtrar diretório por nome, cidade ou espécie..." aria-label="Filtrar diretório de pesqueiros" />
           <select value={stateFilter} onChange={event => setStateFilter(event.target.value)} aria-label="Filtrar por estado">
             <option>Todos</option>{stateCodes.map(state => <option key={state}>{state}</option>)}
           </select>
