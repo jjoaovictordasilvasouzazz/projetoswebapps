@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rei-da-pesca-v3';
+const CACHE_NAME = 'rei-da-pesca-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -28,13 +28,32 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  const requestUrl = new URL(event.request.url);
-  const isRemoteImage = event.request.destination === 'image' && requestUrl.origin !== self.location.origin;
-  if (event.request.method !== 'GET' || (requestUrl.origin !== self.location.origin && !isRemoteImage)) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+  const request = event.request;
+  const requestUrl = new URL(request.url);
+  const isRemoteImage = request.destination === 'image' && requestUrl.origin !== self.location.origin;
+
+  if (request.method !== 'GET' || (requestUrl.origin !== self.location.origin && !isRemoteImage)) return;
+
+  const isDocument = request.mode === 'navigate'
+    || request.destination === 'document'
+    || requestUrl.pathname === '/'
+    || requestUrl.pathname.endsWith('.html');
+
+  if (isDocument) {
+    event.respondWith(fetch(request).then(response => {
+      if (response && response.status === 200) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || caches.match('/index.html'))));
+    return;
+  }
+
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
     if (response && (response.status === 200 || (isRemoteImage && response.type === 'opaque'))) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
     }
     return response;
   }).catch(() => caches.match('/index.html'))));
