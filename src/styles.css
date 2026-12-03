@@ -143,3 +143,14 @@ button { color: inherit; }
   .content-section h1 { font-size: 32px; }
   .page-main { padding-top: 20px; }
 }
+
+
+/* Google Maps pesqueiro search */
+.google-search-panel { margin: 20px 0 24px; }
+.google-search-fields { display: grid; grid-template-columns: 1.2fr 1fr minmax(135px, .55fr); gap: 10px; }
+.google-search-panel .google-search-button { display: inline-flex; align-items: center; gap: 8px; }
+.google-search-note { color: var(--muted); font-size: 12px; line-height: 1.4; }
+@media (max-width: 560px) {
+  .google-search-fields { grid-template-columns: 1fr; }
+  .google-search-button { justify-self: stretch; justify-content: center; }
+}
