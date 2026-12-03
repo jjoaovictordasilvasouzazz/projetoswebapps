@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rei-da-pesca-v2';
+const CACHE_NAME = 'rei-da-pesca-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -28,9 +28,11 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  const requestUrl = new URL(event.request.url);
+  const isRemoteImage = event.request.destination === 'image' && requestUrl.origin !== self.location.origin;
+  if (event.request.method !== 'GET' || (requestUrl.origin !== self.location.origin && !isRemoteImage)) return;
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    if (response && response.status === 200) {
+    if (response && (response.status === 200 || (isRemoteImage && response.type === 'opaque'))) {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
     }

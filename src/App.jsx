@@ -15,8 +15,8 @@ const species = [
   { name: 'Pintado', description: 'Procure informações específicas do pesqueiro sobre iscas permitidas e alimentação.', image: '/images/fish-pintado.jpg' },
   { name: 'Matrinxã', description: 'Iscas naturais ou artificiais podem funcionar; observe as regras do local.', image: '/images/fish-matrinxa.jpg' },
   { name: 'Pacu', description: 'Frutas, sementes e massas são opções comuns em pesqueiros.', image: '/images/fish-pacu.jpg' },
-  { name: 'Traíra', description: 'Iscas artificiais podem ser uma alternativa onde seu uso é permitido.' },
-  { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.' }
+  { name: 'Traíra', description: 'Iscas artificiais podem ser uma alternativa onde seu uso é permitido.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hoplias_malabaricus1.jpg' },
+  { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cichla_temensis.jpg' }
 ];
 
 const icons = {
@@ -232,6 +232,7 @@ export default function App() {
             <div><h2>{item.name}</h2><p>{item.description}</p></div>
           </article>)}
         </div>
+        <p className="photo-credits">Fotos: <a href="https://commons.wikimedia.org/wiki/File:Hoplias_malabaricus1.jpg" target="_blank" rel="noreferrer">Traíra — Cláudio D. Timm (CC BY 2.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Cichla_temensis.jpg" target="_blank" rel="noreferrer">Tucunaré — Tiia Monto (CC BY-SA 3.0)</a>.</p>
       </section>}
 
       {page === 'Rei Inteligente' && <section className="content-section narrow">
