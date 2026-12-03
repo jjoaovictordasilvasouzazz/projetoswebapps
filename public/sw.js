@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rei-da-pesca-v4';
+const CACHE_NAME = 'rei-da-pesca-v5';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -30,6 +30,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const requestUrl = new URL(request.url);
+  if (requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith('/api/')) return;
   const isRemoteImage = request.destination === 'image' && requestUrl.origin !== self.location.origin;
 
   if (request.method !== 'GET' || (requestUrl.origin !== self.location.origin && !isRemoteImage)) return;
