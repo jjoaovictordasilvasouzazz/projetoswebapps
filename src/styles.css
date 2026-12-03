@@ -145,12 +145,25 @@ button { color: inherit; }
 }
 
 
-/* Google Maps pesqueiro search */
+/* Busca Google Places integrada aos resultados da aba Pesqueiros */
 .google-search-panel { margin: 20px 0 24px; }
 .google-search-fields { display: grid; grid-template-columns: 1.2fr 1fr minmax(135px, .55fr); gap: 10px; }
-.google-search-panel .google-search-button { display: inline-flex; align-items: center; gap: 8px; }
+.google-search-panel .google-search-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.google-search-button:disabled { cursor: wait; opacity: .72; }
 .google-search-note { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.google-search-message { margin: 0 0 20px; padding: 13px 16px; border: 1px solid #805448; border-radius: 12px; color: #ffd2c5; background: #361b17; line-height: 1.5; }
+.google-results { display: grid; gap: 12px; margin: 22px 0 30px; }
+.google-results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.google-results-heading h2 { margin: 0; font: 800 21px/1.2 Manrope, sans-serif; }
+.google-results-heading > span { color: var(--muted); font-size: 13px; }
+.google-location-card { min-height: 168px; }
+.google-rating { position: absolute; top: 20px; right: 18px; max-width: 62%; color: #ffd34d; text-align: right; font-size: 12px; line-height: 1.4; }
+.google-location-card h2 { max-width: 100%; padding-right: 12px; }
+.google-place-link { justify-self: start; margin-top: 6px; color: var(--green-soft); font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+.google-attribution { color: var(--muted); font-size: 11px; }
 @media (max-width: 560px) {
   .google-search-fields { grid-template-columns: 1fr; }
-  .google-search-button { justify-self: stretch; justify-content: center; }
+  .google-search-button { justify-self: stretch; }
+  .google-location-card { padding: 17px; }
+  .google-rating { right: 15px; max-width: 57%; font-size: 11px; }
 }
