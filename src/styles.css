@@ -88,6 +88,8 @@ button { color: inherit; }
 .species-card > div:last-child { padding: 14px; }
 .species-card h2 { margin: 0 0 7px; font: 800 17px/1.2 Manrope, sans-serif; }
 .species-card p { margin: 0; color: #b1beb4; font-size: 13px; line-height: 1.5; }
+.photo-credits { margin: 14px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.photo-credits a { color: var(--green-soft); text-underline-offset: 3px; }
 .diary-list { display: grid; gap: 12px; margin-top: 18px; }
 .diary-entry { padding: 17px; }
 .diary-entry small { display: block; margin-top: 5px; color: var(--muted); }

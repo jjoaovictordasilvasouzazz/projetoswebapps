@@ -16,7 +16,9 @@ const species = [
   { name: 'Matrinxã', description: 'Iscas naturais ou artificiais podem funcionar; observe as regras do local.', image: '/images/fish-matrinxa.jpg' },
   { name: 'Pacu', description: 'Frutas, sementes e massas são opções comuns em pesqueiros.', image: '/images/fish-pacu.jpg' },
   { name: 'Traíra', description: 'Iscas artificiais podem ser uma alternativa onde seu uso é permitido.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hoplias_malabaricus1.jpg' },
-  { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cichla_temensis.jpg' }
+  { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cichla_temensis.jpg' },
+  { name: 'Pirarara', description: 'Peixe de couro de grande porte; confirme a ocorrência no pesqueiro e as regras de manejo.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pirarara_%283579277740%29.jpg?width=900' },
+  { name: 'Pirarucu', description: 'Espécie de grande porte; confirme a presença e as regras do local antes da pescaria.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Arapaima-full.jpg?width=900' }
 ];
 
 const icons = {
@@ -232,7 +234,7 @@ export default function App() {
             <div><h2>{item.name}</h2><p>{item.description}</p></div>
           </article>)}
         </div>
-        <p className="photo-credits">Fotos: <a href="https://commons.wikimedia.org/wiki/File:Hoplias_malabaricus1.jpg" target="_blank" rel="noreferrer">Traíra — Cláudio D. Timm (CC BY 2.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Cichla_temensis.jpg" target="_blank" rel="noreferrer">Tucunaré — Tiia Monto (CC BY-SA 3.0)</a>.</p>
+        <p className="photo-credits">Créditos das fotos: <a href="https://commons.wikimedia.org/wiki/File:Hoplias_malabaricus1.jpg" target="_blank" rel="noopener noreferrer">Traíra — Cláudio D. Timm (CC BY 2.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Cichla_temensis.jpg" target="_blank" rel="noopener noreferrer">Tucunaré — Tiia Monto (CC BY-SA 3.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Pirarara_(3579277740).jpg" target="_blank" rel="noopener noreferrer">Pirarara — salles1 (CC BY 2.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Arapaima-full.jpg" target="_blank" rel="noopener noreferrer">Pirarucu — Superbass (CC BY-SA 3.0)</a>.</p>
       </section>}
 
       {page === 'Rei Inteligente' && <section className="content-section narrow">
