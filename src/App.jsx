@@ -60,6 +60,10 @@ export default function App() {
   const [googlePlaceName, setGooglePlaceName] = useState('');
   const [googleCity, setGoogleCity] = useState('');
   const [googleState, setGoogleState] = useState('');
+  const [googlePlaces, setGooglePlaces] = useState([]);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState('');
+  const [googleHasSearched, setGoogleHasSearched] = useState(false);
   const [locations, setLocations] = useState(readLocations);
   const [diary, setDiary] = useState(() => {
     const saved = readArray('rei-diary');
@@ -105,19 +109,29 @@ export default function App() {
     setInstallPrompt(null);
   }
 
-  function searchGooglePlaces(event) {
+  async function searchGooglePlaces(event) {
     event.preventDefault();
-    if (!googleCity.trim()) return;
-    const searchTerms = [
-      googlePlaceName.trim() || 'pesqueiros de pesca esportiva',
-      googleCity.trim(),
-      googleState,
-      'Brasil'
-    ].filter(Boolean).join(', ');
-    const mapsUrl = new URL('https://www.google.com/maps/search/');
-    mapsUrl.searchParams.set('api', '1');
-    mapsUrl.searchParams.set('query', searchTerms);
-    window.open(mapsUrl.toString(), '_blank', 'noopener,noreferrer');
+    if (!googleCity.trim() || googleLoading) return;
+    setGoogleLoading(true);
+    setGoogleError('');
+    setGooglePlaces([]);
+    setGoogleHasSearched(true);
+
+    try {
+      const params = new URLSearchParams({
+        cidade: googleCity.trim(),
+        estado: googleState,
+        nome: googlePlaceName.trim()
+      });
+      const response = await fetch(`/api/pesqueiros?${params.toString()}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível buscar pesqueiros agora.');
+      setGooglePlaces(Array.isArray(payload.places) ? payload.places : []);
+    } catch (error) {
+      setGoogleError(error.message || 'Não foi possível buscar pesqueiros agora.');
+    } finally {
+      setGoogleLoading(false);
+    }
   }
 
   function addLocation(event) {
@@ -215,7 +229,7 @@ export default function App() {
         <p className="muted">Os locais demonstrativos não são estabelecimentos confirmados.</p>
         <form className="panel google-search-panel" onSubmit={searchGooglePlaces}>
           <h2>Encontre pesqueiros no Google</h2>
-          <p>Digite o nome do pesqueiro e a cidade para consultar locais e informações atualizadas no Google Maps.</p>
+          <p>Busque locais registrados pelo Google sem sair do aplicativo. Informe a cidade e, se souber, o nome do pesqueiro.</p>
           <div className="google-search-fields">
             <input
               value={googlePlaceName}
@@ -235,9 +249,30 @@ export default function App() {
               {stateCodes.map(state => <option key={state} value={state}>{state}</option>)}
             </select>
           </div>
-          <button className="primary-button google-search-button" type="submit">Buscar no Google Maps <span aria-hidden="true">↗</span></button>
-          <small className="google-search-note">Os resultados são fornecidos pelo Google e abrirão em uma nova aba.</small>
+          <button className="primary-button google-search-button" type="submit" disabled={googleLoading}>
+            {googleLoading ? 'Buscando pesqueiros...' : 'Buscar pesqueiros'}
+          </button>
+          <small className="google-search-note">Resultados do Google Places. A busca e os locais aparecem aqui no aplicativo.</small>
         </form>
+        {googleError && <p className="google-search-message error-message" role="alert">{googleError}</p>}
+        {!googleLoading && !googleError && googlePlaces.length > 0 && <section className="google-results" aria-live="polite">
+          <div className="google-results-heading">
+            <h2>Pesqueiros encontrados</h2>
+            <span>{googlePlaces.length} {googlePlaces.length === 1 ? 'local' : 'locais'}</span>
+          </div>
+          <div className="location-grid">
+            {googlePlaces.map(place => <article className="location-card google-location-card" key={place.id}>
+              <div className="location-icon"><Icon name="pin" size={25} /></div>
+              {place.rating && <span className="google-rating" aria-label={`Avaliação ${place.rating} de 5`}>★ {place.rating.toFixed(1)}{place.userRatingCount ? ` · ${place.userRatingCount} avaliações` : ''}</span>}
+              <h2>{place.name}</h2>
+              <p>{place.address || 'Endereço não informado pelo Google'}</p>
+              {place.category && <small>{place.category}</small>}
+              <a className="google-place-link" href={place.mapsUri} target="_blank" rel="noopener noreferrer">Ver no Google Maps ↗</a>
+            </article>)}
+          </div>
+          <small className="google-attribution">Dados de locais e avaliações fornecidos pelo Google.</small>
+        </section>}
+        {!googleLoading && !googleError && googleHasSearched && googlePlaces.length === 0 && <p className="muted empty-state">Nenhum pesqueiro encontrado nessa cidade. Tente outro nome ou cidade.</p>}
         <div className="filters">
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filtrar diretório por nome, cidade ou espécie..." aria-label="Filtrar diretório de pesqueiros" />
           <select value={stateFilter} onChange={event => setStateFilter(event.target.value)} aria-label="Filtrar por estado">
