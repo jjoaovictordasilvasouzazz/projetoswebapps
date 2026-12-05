@@ -141,3 +141,11 @@ button { color: inherit; }
   .content-section h1 { font-size: 32px; }
   .page-main { padding-top: 20px; }
 }
+
+
+/* Rei Inteligente */
+.ai-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.ai-error { margin: 16px 0 0; padding: 14px 16px; border: 1px solid #805448; border-radius: 12px; color: #ffd2c5; background: #361b17; line-height: 1.5; }
+.ai-loading { color: var(--green-soft); }
+.answer-card p { white-space: pre-line; }
+.panel button:disabled { cursor: wait; opacity: .72; }
