@@ -18,7 +18,7 @@ const species = [
   { name: 'Traíra', description: 'Iscas artificiais podem ser uma alternativa onde seu uso é permitido.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hoplias_malabaricus1.jpg' },
   { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cichla_temensis.jpg' },
   { name: 'Pirarara', description: 'Peixe de couro de grande porte; confirme a ocorrência no pesqueiro e as regras de manejo.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pirarara_%283579277740%29.jpg?width=900' },
-  { name: 'Pirarucu', description: 'Espécie de grande porte; confirme a presença e as regras do local antes da pescaria.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Arapaima-full.jpg?width=900' }
+  { name: 'Pirarucu', description: 'Espécie de grande porte; confirme a presença e as regras do local antes da pescaria.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Arapaima-full.jpg?width=900', guideImage: '/images/guide-pirarucu.jpg' }
 ];
 
 const icons = {
@@ -230,7 +230,7 @@ export default function App() {
         <p className="muted">Orientações iniciais. A resposta dos peixes varia conforme o ambiente e a época.</p>
         <div className="species-grid">
           {species.map(item => <article key={item.name} className="species-card">
-            {item.image ? <img src={item.image} alt={'Peixe: ' + item.name} loading="lazy" /> : <div className="species-placeholder"><Icon name="fish" size={42} /></div>}
+            {item.image ? <img src={item.guideImage || item.image} alt={'Peixe: ' + item.name} loading="lazy" /> : <div className="species-placeholder"><Icon name="fish" size={42} /></div>}
             <div><h2>{item.name}</h2><p>{item.description}</p></div>
           </article>)}
         </div>
