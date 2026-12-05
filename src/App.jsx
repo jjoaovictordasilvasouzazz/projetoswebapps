@@ -234,7 +234,6 @@ export default function App() {
             <div><h2>{item.name}</h2><p>{item.description}</p></div>
           </article>)}
         </div>
-        <p className="photo-credits">Créditos das fotos: <a href="https://commons.wikimedia.org/wiki/File:Hoplias_malabaricus1.jpg" target="_blank" rel="noopener noreferrer">Traíra — Cláudio D. Timm (CC BY 2.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Cichla_temensis.jpg" target="_blank" rel="noopener noreferrer">Tucunaré — Tiia Monto (CC BY-SA 3.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Pirarara_(3579277740).jpg" target="_blank" rel="noopener noreferrer">Pirarara — salles1 (CC BY 2.0)</a> · <a href="https://commons.wikimedia.org/wiki/File:Arapaima-full.jpg" target="_blank" rel="noopener noreferrer">Pirarucu — Superbass (CC BY-SA 3.0)</a>.</p>
       </section>}
 
       {page === 'Rei Inteligente' && <section className="content-section narrow">
