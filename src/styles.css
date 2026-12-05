@@ -88,6 +88,8 @@ button { color: inherit; }
 .species-card > div:last-child { padding: 14px; }
 .species-card h2 { margin: 0 0 7px; font: 800 17px/1.2 Manrope, sans-serif; }
 .species-card p { margin: 0; color: #b1beb4; font-size: 13px; line-height: 1.5; }
+.photo-credits { margin: 14px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.photo-credits a { color: var(--green-soft); text-underline-offset: 3px; }
 .diary-list { display: grid; gap: 12px; margin-top: 18px; }
 .diary-entry { padding: 17px; }
 .diary-entry small { display: block; margin-top: 5px; color: var(--muted); }
@@ -141,11 +143,3 @@ button { color: inherit; }
   .content-section h1 { font-size: 32px; }
   .page-main { padding-top: 20px; }
 }
-
-
-/* Rei Inteligente */
-.ai-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
-.ai-error { margin: 16px 0 0; padding: 14px 16px; border: 1px solid #805448; border-radius: 12px; color: #ffd2c5; background: #361b17; line-height: 1.5; }
-.ai-loading { color: var(--green-soft); }
-.answer-card p { white-space: pre-line; }
-.panel button:disabled { cursor: wait; opacity: .72; }
