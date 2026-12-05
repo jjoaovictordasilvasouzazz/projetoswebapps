@@ -9,15 +9,15 @@ const initialLocations = [
 const stateCodes = ['MG', 'SP', 'RJ', 'ES', 'GO', 'DF', 'BA', 'PR', 'SC', 'RS', 'MT', 'MS', 'TO', 'PA', 'AM', 'RO', 'AC', 'AP', 'RR', 'MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE'];
 
 const species = [
-  { name: 'Tambaqui', description: 'Frutas, massas e rações podem ser usadas conforme o local e a época.', image: '/images/fish-tambaqui.jpg' },
-  { name: 'Tambacu', description: 'Híbrido comum em pesqueiros; alimentação e iscas variam conforme o manejo.', image: '/images/fish-tambacu.jpg' },
-  { name: 'Tilápia', description: 'Milho, massa e pequenas iscas artificiais podem funcionar em diferentes situações.', image: '/images/fish-tilapia.jpg' },
-  { name: 'Pintado', description: 'Procure informações específicas do pesqueiro sobre iscas permitidas e alimentação.', image: '/images/fish-pintado.jpg' },
-  { name: 'Matrinxã', description: 'Iscas naturais ou artificiais podem funcionar; observe as regras do local.', image: '/images/fish-matrinxa.jpg' },
-  { name: 'Pacu', description: 'Frutas, sementes e massas são opções comuns em pesqueiros.', image: '/images/fish-pacu.jpg' },
-  { name: 'Traíra', description: 'Iscas artificiais podem ser uma alternativa onde seu uso é permitido.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hoplias_malabaricus1.jpg' },
-  { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cichla_temensis.jpg' },
-  { name: 'Pirarara', description: 'Peixe de couro de grande porte; confirme a ocorrência no pesqueiro e as regras de manejo.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pirarara_%283579277740%29.jpg?width=900' },
+  { name: 'Tambaqui', description: 'Frutas, massas e rações podem ser usadas conforme o local e a época.', image: '/images/fish-tambaqui.jpg' , guideImage: '/images/guide-tambaqui.jpg' },
+  { name: 'Tambacu', description: 'Híbrido comum em pesqueiros; alimentação e iscas variam conforme o manejo.', image: '/images/fish-tambacu.jpg' , guideImage: '/images/guide-tambacu.jpg' },
+  { name: 'Tilápia', description: 'Milho, massa e pequenas iscas artificiais podem funcionar em diferentes situações.', image: '/images/fish-tilapia.jpg' , guideImage: '/images/guide-tilapia.jpg' },
+  { name: 'Pintado', description: 'Procure informações específicas do pesqueiro sobre iscas permitidas e alimentação.', image: '/images/fish-pintado.jpg' , guideImage: '/images/guide-pintado.jpg' },
+  { name: 'Matrinxã', description: 'Iscas naturais ou artificiais podem funcionar; observe as regras do local.', image: '/images/fish-matrinxa.jpg' , guideImage: '/images/guide-matrinxa.jpg' },
+  { name: 'Pacu', description: 'Frutas, sementes e massas são opções comuns em pesqueiros.', image: '/images/fish-pacu.jpg' , guideImage: '/images/guide-pacu.jpg' },
+  { name: 'Traíra', description: 'Iscas artificiais podem ser uma alternativa onde seu uso é permitido.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hoplias_malabaricus1.jpg' , guideImage: '/images/guide-traira.jpg' },
+  { name: 'Tucunaré', description: 'Iscas artificiais são bastante utilizadas; respeite regras e tamanhos locais.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cichla_temensis.jpg' , guideImage: '/images/guide-tucunare.jpg' },
+  { name: 'Pirarara', description: 'Peixe de couro de grande porte; confirme a ocorrência no pesqueiro e as regras de manejo.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pirarara_%283579277740%29.jpg?width=900' , guideImage: '/images/guide-pirarara.jpg' },
   { name: 'Pirarucu', description: 'Espécie de grande porte; confirme a presença e as regras do local antes da pescaria.', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Arapaima-full.jpg?width=900', guideImage: '/images/guide-pirarucu.jpg' }
 ];
 
