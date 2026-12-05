@@ -66,6 +66,8 @@ export default function App() {
   const [installHelp, setInstallHelp] = useState(false);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const [answerError, setAnswerError] = useState('');
   const [form, setForm] = useState({ name: '', city: '', state: 'MG', species: '' });
   const [diaryForm, setDiaryForm] = useState({ place: '', date: '', notes: '' });
 
@@ -121,14 +123,29 @@ export default function App() {
     setDiaryForm({ place: '', date: '', notes: '' });
   }
 
-  function askGuide(event) {
+  async function askGuide(event) {
     event.preventDefault();
-    const questionText = question.toLowerCase();
-    let result = 'Observe a espécie presente, a profundidade, a temperatura, o horário e as regras do local. Comece com uma montagem simples e mude uma variável por vez. Nenhuma isca garante captura.';
-    if (questionText.includes('tilápia')) result = 'Para tilápia, consulte o que o pesqueiro costuma fornecer como alimento. Milho, massas e rações podem ser opções, mas teste pequenas variações e respeite as regras do local.';
-    else if (questionText.includes('tambaqui')) result = 'Para tambaqui, frutas, massas e rações são opções comuns em pesqueiros. Pergunte quais iscas são permitidas e observe em qual profundidade os peixes estão se alimentando.';
-    else if (questionText.includes('pacu')) result = 'Para pacu, frutas, sementes e massas podem ser alternativas. A preferência varia conforme o pesqueiro, então vale perguntar sobre a alimentação oferecida aos peixes.';
-    setAnswer(result);
+    const currentQuestion = question.trim();
+    if (!currentQuestion || answerLoading) return;
+
+    setAnswer('');
+    setAnswerError('');
+    setAnswerLoading(true);
+
+    try {
+      const response = await fetch('/api/rei-inteligente', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: currentQuestion })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível responder agora.');
+      setAnswer(payload.answer || 'A IA não retornou uma resposta. Tente novamente.');
+    } catch (error) {
+      setAnswerError(error.message || 'Não foi possível responder agora. Tente novamente.');
+    } finally {
+      setAnswerLoading(false);
+    }
   }
 
   return <div className="app-shell">
@@ -239,13 +256,16 @@ export default function App() {
       {page === 'Rei Inteligente' && <section className="content-section narrow">
         <span className="eyebrow">ORIENTAÇÃO PARA SUA PESCARIA</span>
         <h1>Rei Inteligente</h1>
-        <p className="muted">Conte o que está acontecendo e receba uma orientação inicial. As respostas são demonstrativas e não substituem informações do pesqueiro.</p>
+        <p className="muted">Pergunte sobre espécies, iscas, equipamentos ou técnicas e receba uma resposta personalizada da IA. Confirme regras e condições diretamente com o pesqueiro.</p>
         <form className="panel" onSubmit={askGuide}>
           <label htmlFor="question">Qual é sua dúvida?</label>
-          <textarea id="question" rows="4" value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ex.: Estou tentando pegar tambaqui em um pesqueiro. O que posso observar?" />
-          <button className="primary-button">Enviar pergunta</button>
+          <textarea id="question" rows="4" maxLength={1200} required value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ex.: Qual isca posso testar para tambaqui em um dia frio?" />
+          <button className="primary-button" type="submit" disabled={answerLoading}>{answerLoading ? 'Pensando...' : 'Enviar pergunta'}</button>
+          <small className="ai-note">Sua pergunta será enviada à IA para gerar a resposta. Não inclua dados pessoais.</small>
         </form>
-        {answer && <article className="answer-card"><strong>Orientação do Rei</strong><p>{answer}</p></article>}
+        {answerError && <p className="ai-error" role="alert">{answerError}</p>}
+        {answerLoading && <div className="answer-card ai-loading" role="status" aria-live="polite">O Rei está preparando sua resposta...</div>}
+        {answer && <article className="answer-card"><strong>Resposta do Rei Inteligente</strong><p>{answer}</p></article>}
       </section>}
 
       {page === 'Diário de pesca' && <section className="content-section narrow">
