@@ -27,6 +27,7 @@ const icons = {
   fish: <><path d="M3 12c2.4-3.1 5.5-4.7 9-4.7 3 0 5.8 1.2 8.3 3.6l2.7-2.4v7l-2.7-2.4c-2.5 2.4-5.3 3.6-8.3 3.6-3.5 0-6.6-1.6-9-4.7Z" /><circle cx="12" cy="10.5" r=".7" fill="currentColor" stroke="none" /></>,
   book: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5M9 2v4M15 2v4" /></>,
   spark: <><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></>,
+  trophy: <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 4H3v3a4 4 0 0 0 4 4M17 4h4v3a4 4 0 0 1-4 4" /></>,
   bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></>
 };
 
@@ -67,7 +68,7 @@ export default function App() {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [form, setForm] = useState({ name: '', city: '', state: 'MG', species: '' });
-  const [diaryForm, setDiaryForm] = useState({ place: '', date: '', notes: '' });
+  const [diaryForm, setDiaryForm] = useState({ place: '', date: '', notes: '', fishCount: '', fishSpecies: '' });
 
   useEffect(() => {
     const handler = event => {
@@ -86,6 +87,29 @@ export default function App() {
     (stateFilter === 'Todos' || location.state === stateFilter) &&
     (location.name + ' ' + location.city + ' ' + location.state + ' ' + (location.species || '')).toLowerCase().includes(query.toLowerCase())
   ), [locations, query, stateFilter]);
+
+  const rankedLocations = useMemo(() => {
+    const totals = new Map();
+    diary.forEach(entry => {
+      const name = String(entry.place || '').trim();
+      const count = Number(entry.fishCount);
+      if (!name || !Number.isFinite(count) || count <= 0) return;
+
+      const key = name.toLocaleLowerCase('pt-BR');
+      const place = totals.get(key) || { name, total: 0, reports: 0, species: {} };
+      place.total += count;
+      place.reports += 1;
+      if (entry.fishSpecies) {
+        place.species[entry.fishSpecies] = (place.species[entry.fishSpecies] || 0) + count;
+      }
+      totals.set(key, place);
+    });
+
+    return [...totals.values()].map(place => ({
+      ...place,
+      topSpecies: Object.entries(place.species).sort((a, b) => b[1] - a[1])[0]?.[0] || ''
+    })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'pt-BR'));
+  }, [diary]);
 
   function navigate(nextPage) {
     setPage(nextPage);
@@ -116,9 +140,13 @@ export default function App() {
 
   function addDiary(event) {
     event.preventDefault();
-    const updated = [{ ...diaryForm, id: Date.now() }, ...diary];
+    const updated = [{
+      ...diaryForm,
+      fishCount: diaryForm.fishCount ? Number(diaryForm.fishCount) : 0,
+      id: Date.now()
+    }, ...diary];
     setDiary(updated);
-    setDiaryForm({ place: '', date: '', notes: '' });
+    setDiaryForm({ place: '', date: '', notes: '', fishCount: '', fishSpecies: '' });
   }
 
   function askGuide(event) {
@@ -153,7 +181,8 @@ export default function App() {
             { label: 'Pesqueiros', page: 'Explorar pesqueiros', icon: 'pin' },
             { label: 'Guia de Peixes', page: 'Guia de espécies', icon: 'fish' },
             { label: 'Meu Diário', page: 'Diário de pesca', icon: 'book' },
-            { label: 'Rei Inteligente', page: 'Rei Inteligente', icon: 'spark' }
+            { label: 'Rei Inteligente', page: 'Rei Inteligente', icon: 'spark' },
+            { label: 'Ranking', page: 'Ranking de pesca', icon: 'trophy' }
           ].map(item => <button className="shortcut-card" key={item.page} type="button" onClick={() => navigate(item.page)}>
             <Icon name={item.icon} size={34} />
             <span>{item.label}</span>
@@ -224,6 +253,27 @@ export default function App() {
         </form>
       </section>}
 
+      {page === 'Ranking de pesca' && <section className="content-section">
+        <span className="eyebrow">CAPTURAS DO SEU DIÁRIO</span>
+        <h1>Ranking de pesqueiros</h1>
+        <p className="muted">Os locais aparecem pela quantidade de peixes que você registrou. Este ranking fica apenas neste aparelho e não reúne dados de outros pescadores.</p>
+        {rankedLocations.length > 0 ? <div className="ranking-list">
+          {rankedLocations.map((place, index) => <article className="ranking-card" key={place.name.toLocaleLowerCase('pt-BR')}>
+            <span className={`ranking-position ${index === 0 ? 'first-place' : ''}`}>{index + 1}º</span>
+            <div className="ranking-info">
+              <h2>{place.name}</h2>
+              <p><strong>{place.total} {place.total === 1 ? 'peixe' : 'peixes'}</strong> em {place.reports} {place.reports === 1 ? 'registro' : 'registros'}{place.topSpecies ? ` · Mais comum: ${place.topSpecies}` : ''}</p>
+            </div>
+            <Icon name="trophy" size={25} />
+          </article>)}
+        </div> : <article className="panel ranking-empty">
+          <Icon name="fish" size={38} />
+          <h2>Seu ranking ainda está vazio</h2>
+          <p>Ao salvar uma pescaria com a quantidade de peixes capturados, o local entra no ranking deste aparelho.</p>
+          <button className="primary-button" type="button" onClick={() => navigate('Diário de pesca')}>Registrar pescaria</button>
+        </article>}
+      </section>}
+
       {page === 'Guia de espécies' && <section className="content-section">
         <span className="eyebrow">APRENDA A LER A ÁGUA</span>
         <h1>Guia de espécies</h1>
@@ -254,12 +304,19 @@ export default function App() {
         <form className="panel" onSubmit={addDiary}>
           <input required placeholder="Nome do pesqueiro ou local" value={diaryForm.place} onChange={event => setDiaryForm({ ...diaryForm, place: event.target.value })} />
           <input type="date" value={diaryForm.date} onChange={event => setDiaryForm({ ...diaryForm, date: event.target.value })} aria-label="Data da pescaria" />
+          <input type="number" min="1" max="999" step="1" inputMode="numeric" placeholder="Quantidade de peixes (opcional, para o ranking)" value={diaryForm.fishCount} onChange={event => setDiaryForm({ ...diaryForm, fishCount: event.target.value })} aria-label="Quantidade de peixes capturados" />
+          <select value={diaryForm.fishSpecies} onChange={event => setDiaryForm({ ...diaryForm, fishSpecies: event.target.value })} aria-label="Espécie capturada (opcional)">
+            <option value="">Espécie capturada (opcional)</option>
+            {species.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+          </select>
           <textarea rows="3" placeholder="Como foi a pescaria? Iscas, condições, aprendizados..." value={diaryForm.notes} onChange={event => setDiaryForm({ ...diaryForm, notes: event.target.value })} />
           <button className="primary-button">Salvar registro</button>
         </form>
         <div className="diary-list">
           {diary.map((entry, index) => <article className="diary-entry" key={entry.id || index}>
-            <strong>{entry.place}</strong><small>{entry.date || 'Data não informada'}</small><p>{entry.notes}</p>
+            <strong>{entry.place}</strong>
+            {Number(entry.fishCount) > 0 && <small className="diary-catches">{entry.fishCount} {Number(entry.fishCount) === 1 ? 'peixe' : 'peixes'} capturados{entry.fishSpecies ? ` · ${entry.fishSpecies}` : ''}</small>}
+            <small>{entry.date || 'Data não informada'}</small><p>{entry.notes}</p>
           </article>)}
           {diary.length === 0 && <p className="muted">Você ainda não tem registros salvos neste aparelho.</p>}
         </div>
@@ -277,7 +334,8 @@ export default function App() {
         { label: 'Início', page: 'Início', icon: 'home' },
         { label: 'Pesqueiros', page: 'Explorar pesqueiros', icon: 'pin' },
         { label: 'Guia', page: 'Guia de espécies', icon: 'fish' },
-        { label: 'Diário', page: 'Diário de pesca', icon: 'book' }
+        { label: 'Diário', page: 'Diário de pesca', icon: 'book' },
+        { label: 'Ranking', page: 'Ranking de pesca', icon: 'trophy' }
       ].map(item => <button key={item.page} type="button" className={page === item.page ? 'selected' : ''} onClick={() => navigate(item.page)} aria-current={page === item.page ? 'page' : undefined}>
         <Icon name={item.icon} size={25} /><span>{item.label}</span>
       </button>)}
