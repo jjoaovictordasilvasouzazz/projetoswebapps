@@ -64,6 +64,15 @@ button { color: inherit; }
 .filters { display: grid; grid-template-columns: 1fr minmax(135px, 180px); gap: 10px; margin: 22px 0; }
 .location-filters { grid-template-columns: minmax(160px, 1fr) minmax(190px, 1.2fr) minmax(150px, 180px); }
 .results-count { margin: -10px 0 14px; color: var(--green-soft); font-size: 13px; font-weight: 700; }
+.location-search-button { margin-top: -8px; }
+.google-results-section, .local-directory-section { margin-top: 28px; }
+.google-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid #355440; border-radius: 12px; background: #0a1a10; }
+.google-results-heading h2, .local-directory-section > h2 { margin: 0; font: 800 20px/1.2 Manrope, sans-serif; }
+.google-maps-attribution { flex: 0 0 auto; font-family: Roboto, Arial, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: normal; white-space: nowrap; color: #f5f8f4; }
+.google-location-grid { margin-top: 10px; }
+.google-place-card h3 { margin: 11px 0 5px; font: 800 17px/1.25 Manrope, sans-serif; }
+.google-place-link { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 6px; color: var(--green-soft); font-size: 14px; font-weight: 700; text-decoration: underline; }
+.places-error { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #bd685e; border-radius: 10px; color: #ffd5cc; background: #381914; }
 .filters input, .filters select, .panel input, .panel select, .panel textarea { width: 100%; min-width: 0; padding: 13px 14px; border: 1px solid #355440; border-radius: 10px; color: #f5f8f4; background: #0a1a10; outline: none; }
 .filters input:focus, .filters select:focus, .panel input:focus, .panel textarea:focus, .panel select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #6ce94e24; }
 .filters input::placeholder, .panel input::placeholder, .panel textarea::placeholder { color: #839287; }
