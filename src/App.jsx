@@ -98,6 +98,10 @@ export default function App() {
     normalizeSearch(location.name + ' ' + location.species).includes(normalizeSearch(query))
   ), [locations, query, cityQuery, stateFilter]);
 
+  const savedLocations = filtered.filter(location =>
+    !initialLocations.some(demo => demo.name === location.name)
+  );
+
   async function searchGooglePlaces(event) {
     event?.preventDefault();
     if (!cityQuery.trim() || stateFilter === 'Todos') {
@@ -289,21 +293,19 @@ export default function App() {
             </article>)}
           </div>}
         </section>
-        <section className="local-directory-section">
-          <h2>Locais cadastrados no aplicativo</h2>
-          <p className="muted">Estes registros do diretório demonstrativo são separados dos resultados do Google Maps.</p>
-          <p className="results-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'local encontrado' : 'locais encontrados'}</p>
+        {savedLocations.length > 0 && <section className="local-directory-section">
+          <h2>Locais enviados neste aparelho</h2>
+          <p className="results-count" aria-live="polite">{savedLocations.length} {savedLocations.length === 1 ? 'local encontrado' : 'locais encontrados'}</p>
           <div className="location-grid">
-            {filtered.map((location, index) => <article className="location-card" key={location.name + index}>
+            {savedLocations.map((location, index) => <article className="location-card" key={location.name + index}>
               <div className="location-icon"><Icon name="pin" size={25} /></div>
               <span className="tag">{location.state}</span>
               <h2>{location.name}</h2>
               <p>{location.city} · {location.species || 'Espécies não informadas'}</p>
               <small>{location.status}</small>
             </article>)}
-            {filtered.length === 0 && <p className="muted empty-state">Não há locais cadastrados para esses filtros. Você pode enviar um local no formulário abaixo.</p>}
           </div>
-        </section>
+        </section>}
         <form className="panel" onSubmit={addLocation}>
           <h2>Conhece um pesqueiro?</h2>
           <p>Envie os dados para contribuir com o diretório. O cadastro fica neste aparelho nesta versão demonstrativa.</p>
