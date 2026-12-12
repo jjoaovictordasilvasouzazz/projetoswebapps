@@ -35,6 +35,10 @@ function Icon({ name, size = 24 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icons[name]}</svg>;
 }
 
+function normalizeSearch(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+}
+
 function readArray(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || '[]');
@@ -57,6 +61,7 @@ function readLocations() {
 export default function App() {
   const [page, setPage] = useState('Início');
   const [query, setQuery] = useState('');
+  const [cityQuery, setCityQuery] = useState('');
   const [stateFilter, setStateFilter] = useState('Todos');
   const [locations, setLocations] = useState(readLocations);
   const [diary, setDiary] = useState(() => {
@@ -85,8 +90,9 @@ export default function App() {
 
   const filtered = useMemo(() => locations.filter(location =>
     (stateFilter === 'Todos' || location.state === stateFilter) &&
-    (location.name + ' ' + location.city + ' ' + location.state + ' ' + (location.species || '')).toLowerCase().includes(query.toLowerCase())
-  ), [locations, query, stateFilter]);
+    normalizeSearch(location.city).includes(normalizeSearch(cityQuery)) &&
+    normalizeSearch(location.name + ' ' + location.species).includes(normalizeSearch(query))
+  ), [locations, query, cityQuery, stateFilter]);
 
   const rankedLocations = useMemo(() => {
     const totals = new Map();
@@ -222,14 +228,16 @@ export default function App() {
 
       {page === 'Explorar pesqueiros' && <section className="content-section">
         <span className="eyebrow">DIRETÓRIO NACIONAL</span>
-        <h1>Encontre seu próximo pesqueiro</h1>
-        <p className="muted">Os locais demonstrativos não são estabelecimentos confirmados.</p>
-        <div className="filters">
-          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por nome, cidade ou espécie..." aria-label="Buscar pesqueiros" />
+        <h1>Pesqueiros perto de você</h1>
+        <p className="muted">Informe a cidade e o estado para filtrar os locais cadastrados. Os resultados dependem dos dados disponíveis no diretório.</p>
+        <div className="filters location-filters">
+          <input value={cityQuery} onChange={event => setCityQuery(event.target.value)} placeholder="Sua cidade (ex.: Campinas)" aria-label="Filtrar por cidade" />
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Nome do pesqueiro ou espécie" aria-label="Buscar por nome do pesqueiro ou espécie" />
           <select value={stateFilter} onChange={event => setStateFilter(event.target.value)} aria-label="Filtrar por estado">
-            <option>Todos</option>{stateCodes.map(state => <option key={state}>{state}</option>)}
+            <option value="Todos">Todos os estados</option>{stateCodes.map(state => <option key={state} value={state}>{state}</option>)}
           </select>
         </div>
+        <p className="results-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'pesqueiro encontrado' : 'pesqueiros encontrados'}</p>
         <div className="location-grid">
           {filtered.map((location, index) => <article className="location-card" key={location.name + index}>
             <div className="location-icon"><Icon name="pin" size={25} /></div>
@@ -238,7 +246,7 @@ export default function App() {
             <p>{location.city} · {location.species || 'Espécies não informadas'}</p>
             <small>{location.status}</small>
           </article>)}
-          {filtered.length === 0 && <p className="muted empty-state">Nenhum pesqueiro encontrado.</p>}
+          {filtered.length === 0 && <p className="muted empty-state">Não encontramos pesqueiros com esses filtros. Confira a cidade e o estado ou cadastre um local no formulário abaixo.</p>}
         </div>
         <form className="panel" onSubmit={addLocation}>
           <h2>Conhece um pesqueiro?</h2>
