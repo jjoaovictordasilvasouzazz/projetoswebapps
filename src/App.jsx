@@ -248,16 +248,22 @@ export default function App() {
             <h2><Icon name="pin" size={27} />Pesqueiros em Destaque</h2>
             <button type="button" onClick={() => navigate('Explorar pesqueiros')}>Ver todos <span aria-hidden="true">→</span></button>
           </div>
-          <button className="featured-card" type="button" onClick={() => navigate('Explorar pesqueiros')}>
-            <img src="/images/featured-pond.jpg" alt="" loading="lazy" />
+          <a
+            className="featured-card"
+            href="https://www.google.com/maps/search/?api=1&query=Pesqueiro%20do%20Tadeu%20Prudente%20de%20Morais%20MG"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Abrir Pesque-Pague do Tadeu em Prudente de Morais no Google Maps"
+          >
+            <img src="/images/featured-pond.jpg" alt="Imagem ilustrativa de um pesqueiro" loading="lazy" />
             <span className="featured-info">
-              <strong>{initialLocations[0].name}</strong>
-              <span className="status-pill">{initialLocations[0].status}</span>
-              <span><Icon name="pin" size={19} />{initialLocations[0].city} - {initialLocations[0].state}</span>
-              <small>Cadastro demonstrativo — confirme os dados antes de visitar.</small>
+              <strong>Pesque-Pague do Tadeu</strong>
+              <span className="status-pill">Pesca esportiva</span>
+              <span><Icon name="pin" size={19} />Prudente de Morais - MG</span>
+              <small>R. Geraldo Antônio da Silva, 480 · Ver no Google Maps.</small>
             </span>
             <span className="featured-arrow" aria-hidden="true">›</span>
-          </button>
+          </a>
         </section>
       </>}
 
