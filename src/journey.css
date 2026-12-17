@@ -1,0 +1,306 @@
+.journey {
+  --lime: #a5f55b;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 40% 8%, #153522, transparent 68%), #04110b;
+  padding: 0 20px 32px;
+}
+.journey header,
+.journey main {
+  max-width: 980px;
+  margin: auto;
+}
+.journey header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 86px;
+}
+.wordmark {
+  background: url(/images/brand-header.jpg) left center/auto 100% no-repeat;
+  width: 130px;
+  height: 62px;
+  border-radius: 12px;
+}
+.journey button {
+  cursor: pointer;
+  border: 0;
+  font-weight: 800;
+}
+.journey button:disabled {
+  cursor: default;
+}
+.journey .quiet {
+  background: none;
+  color: #bdd1c4;
+  font-size: 14px;
+  padding: 16px 6px;
+}
+.journey main {
+  animation: rise 0.45s ease-out;
+}
+.journey section {
+  max-width: 480px;
+  margin: auto;
+  text-align: center;
+  padding-top: 20px;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6%;
+  min-height: 76svh;
+}
+.welcome section {
+  text-align: left;
+}
+.lake {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1/1.16;
+  border-radius: 32px;
+  box-shadow: 0 26px 64px #0005;
+}
+.lake div {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 58%, #03150dcc),
+    url(/images/home-hero.jpg) left center/225% auto no-repeat;
+  animation: drift 9s ease-in-out infinite alternate;
+}
+.lake i {
+  position: absolute;
+  bottom: 8%;
+  background: #fcff94;
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 9px 3px #fff580;
+  border-radius: 50%;
+  animation: glow 5s infinite;
+}
+.journey small,
+.journey em,
+.journey strong,
+.benefit svg {
+  color: var(--lime);
+}
+.journey small {
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.journey h1,
+.journey h2 {
+  font-family: Manrope, sans-serif;
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  margin: 16px 0;
+  font-size: clamp(34px, 5vw, 52px);
+}
+.journey h2 {
+  font-size: 24px;
+  line-height: 1.18;
+}
+.welcome h1 {
+  font-size: clamp(39px, 5.5vw, 62px);
+}
+.journey p {
+  color: #c5d6ca;
+  line-height: 1.5;
+  margin: 14px 0 20px;
+}
+.journey .catch,
+.choice {
+  width: 100%;
+  border-radius: 16px;
+  padding: 17px;
+  background: var(--lime);
+  color: #102014;
+  font-size: 17px;
+  transition: transform 0.2s;
+}
+.journey button:enabled:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.09);
+}
+.journey aside {
+  color: #a9bdb1;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.journey figure {
+  position: relative;
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.journey figure img {
+  display: block;
+  width: 100%;
+  height: clamp(125px, 22svh, 220px);
+  object-fit: cover;
+}
+.journey figure b {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  background: #02180ddb;
+  padding: 6px 13px;
+  border-radius: 20px;
+}
+.journey progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  accent-color: var(--lime);
+  margin: 12px 0 18px;
+}
+.journey .choice {
+  background: #122a20;
+  color: white;
+  border: 1px solid #32503e;
+  margin: 4px 0;
+  text-align: left;
+  font-size: 15px;
+  padding: 14px;
+}
+.journey .hit {
+  border-color: var(--lime);
+  color: var(--lime);
+  animation: rise 0.3s;
+}
+.journey .miss {
+  border-color: #fcab84;
+}
+.feedback,
+.medal {
+  animation: rise 0.5s;
+}
+.medal {
+  color: #ffcd62;
+  margin: 60px auto 24px;
+}
+.benefit {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff1a;
+}
+.benefit svg {
+  flex-shrink: 0;
+}
+.benefit aside {
+  margin: 3px 0 0;
+}
+.journey input {
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #132c20;
+  border: 1px solid #86ad94;
+  color: white;
+}
+.journey [role='alert'] {
+  color: #ffbd9f;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.confetti i {
+  position: absolute;
+  top: -15px;
+  background: gold;
+  width: 7px;
+  height: 13px;
+  animation: fall 2.2s ease-in forwards;
+}
+.confetti i:nth-child(odd) {
+  background: var(--lime);
+  animation-duration: 2.7s;
+}
+.confetti i:nth-child(3n) {
+  background: turquoise;
+}
+@keyframes fall {
+  to {
+    transform: translate(24px, 105vh) rotate(680deg);
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(22px, -210px);
+  }
+}
+@keyframes drift {
+  to {
+    transform: scale(1.085);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 740px) {
+  .journey header {
+    height: 70px;
+  }
+  .welcome {
+    display: block;
+    min-height: auto;
+  }
+  .welcome section {
+    text-align: center;
+    padding: 0;
+    position: relative;
+    margin-top: -35px;
+  }
+  .lake {
+    aspect-ratio: auto;
+    width: min(100%, 480px);
+    height: min(39svh, 96vw, 400px);
+    margin: auto;
+    border-radius: 22px;
+    mask-image: linear-gradient(black 60%, transparent);
+  }
+  .lake div {
+    background-position: left 27%;
+  }
+  .welcome h1 {
+    font-size: clamp(36px, 10.6vw, 48px);
+    margin: 10px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti,
+  .lake i {
+    display: none;
+  }
+}
+.chapters {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}

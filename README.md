@@ -10,9 +10,9 @@ Aplicativo web instalável (PWA), feito com React e Vite.
 5. Abra o endereço indicado pelo Vite.
 
 ## Gerar versão para publicação
-Execute `npm run build`. Os arquivos finais ficam na pasta `dist`.
+Execute `npm run build` para gerar o frontend em `dist`. Para vendas, publique o projeto completo na Vercel incluindo a pasta `api`.
 
-Publique a pasta `dist` em uma hospedagem que ofereça HTTPS (por exemplo, Vercel, Netlify ou serviço equivalente). Depois, abra o endereço no celular para adicionar à tela inicial.
+Use HTTPS. Depois, abra o endereço no celular para adicionar à tela inicial.
 
 ## Instalação no celular
 - iPhone: abrir o site publicado no Safari > Compartilhar > Adicionar à Tela de Início.
@@ -25,5 +25,26 @@ Publique a pasta `dist` em uma hospedagem que ofereça HTTPS (por exemplo, Verce
 - Botão de instalação e instruções para iPhone/Android.
 - Diretório demonstrativo, guia de espécies, orientador inicial e diário local.
 
-## Limitações importantes
-Esta ainda é uma versão demonstrativa. Os registros ficam no próprio navegador/aparelho. Não há login, banco de dados online, painel administrativo, mapa real, IA conectada ou publicação na internet. Os pesqueiros de exemplo não são estabelecimentos confirmados. Para lançar nacionalmente, será necessário conectar uma base de dados e validar os cadastros.
+## Quiz e acesso vitalício
+
+O capítulo 01 é gratuito. O guia do aplicativo completo inclui os capítulos 02 e 03. O som é opcional e usa Web Audio e a voz pt-BR disponível no navegador. Os dados do diário, do ranking e dos pesqueiros salvos continuam locais. O orientador usa respostas predefinidas.
+
+### Configuração da Kirvano na Vercel
+
+1. Crie na Kirvano uma oferta de pagamento único de R$ 47,00, sem assinatura. Configure a página de retorno para `https://SEU-DOMINIO/#acesso`. Oriente o comprador a guardar o código da venda e o e-mail usado no pedido.
+2. Copie as variáveis de `.env.example` para as configurações do projeto na Vercel. Use `.env.local` apenas para desenvolvimento. Nunca publique os segredos.
+3. Preencha `KIRVANO_PRODUCT_ID` com o identificador do produto e gere dois segredos independentes com `openssl rand -hex 32`, um para `ACCESS_SECRET` e outro para `KIRVANO_WEBHOOK_SECRET`. Preserve o primeiro para manter as licenças existentes.
+4. Crie um banco Upstash Redis persistente sem expulsão de chaves, com backup, e configure `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`. O servidor guarda hashes de venda e e-mail sem expiração. Proteja os backups e o acesso ao banco.
+5. Configure na Kirvano um webhook HTTPS para `https://SEU-DOMINIO/api/kirvano?token=SEGREDO_DO_WEBHOOK`. Substitua o valor pelo segredo gerado. Restrinja acesso aos logs e oculte a query string. Selecione aprovação, reembolso e chargeback.
+6. Antes da venda, valide em homologação o formato dos eventos reais. O adaptador em api/kirvano.js espera `event` (SALE_APPROVED, SALE_REFUNDED ou SALE_CHARGEBACK), `sale_id` e, na aprovação, `customer.email`, `products[].id` e `total_price` de R$ 47,00. Confirme que o código enviado ao comprador corresponde a sale_id, que o token chega e que a Kirvano envia esses campos. Ajuste o adaptador caso sejam diferentes. Teste aprovação, entrada em outro navegador e estorno. Eventos simulados não comprovam a integração real.
+7. Cole o link HTTPS da oferta em `VITE_KIRVANO_CHECKOUT_URL` e faça um novo deploy. Essa variável é pública e só controla o redirecionamento. A chave de mapas `GOOGLE_MAPS_API_KEY` continua no servidor.
+
+### Acesso e limites
+
+Em “Já comprei”, o comprador usa e-mail e código da venda como credenciais. Mantenha o código privado. O retorno do checkout sozinho não libera acesso. O cookie assinado dura um ano e pode ser renovado sem pagamento. O servidor verifica a licença ao abrir o app e ao buscar pesqueiros. É necessária conexão para validar o acesso. Não há sincronização do diário entre dispositivos.
+
+A interface e os capítulos são distribuídos no JavaScript público. O bloqueio visual não impede extração do material estático. Para conteúdo confidencial, sirva os dados em endpoints protegidos. O app aberto pode continuar exibindo dados locais até ser recarregado após estorno.
+
+### Testes
+
+Use `npm run build` e `node --test`. O Vite sozinho executa a interface. Para testar as funções de servidor, use Vercel Dev ou um deploy de homologação.

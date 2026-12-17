@@ -8,7 +8,7 @@ const initialLocations = [
 
 const stateCodes = ['MG', 'SP', 'RJ', 'ES', 'GO', 'DF', 'BA', 'PR', 'SC', 'RS', 'MT', 'MS', 'TO', 'PA', 'AM', 'RO', 'AC', 'AP', 'RR', 'MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE'];
 
-const species = [
+export const species = [
   { name: 'Tambaqui', description: 'Frutas, massas e rações podem ser usadas conforme o local e a época.', image: '/images/fish-tambaqui.jpg' , guideImage: '/images/guide-tambaqui.jpg' },
   { name: 'Tambacu', description: 'Híbrido comum em pesqueiros; alimentação e iscas variam conforme o manejo.', image: '/images/fish-tambacu.jpg' , guideImage: '/images/guide-tambacu.jpg' },
   { name: 'Tilápia', description: 'Milho, massa e pequenas iscas artificiais podem funcionar em diferentes situações.', image: '/images/fish-tilapia.jpg' , guideImage: '/images/guide-tilapia.jpg' },
@@ -31,7 +31,7 @@ const icons = {
   bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></>
 };
 
-function Icon({ name, size = 24 }) {
+export function Icon({ name, size = 24 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icons[name]}</svg>;
 }
 
@@ -58,8 +58,8 @@ function readLocations() {
   })))];
 }
 
-export default function App() {
-  const [page, setPage] = useState('Início');
+export default function App({guide,onChapter}) {
+  const [page, setPage] = useState(guide?'Guia de espécies':'Início');
   const [query, setQuery] = useState('');
   const [cityQuery, setCityQuery] = useState('');
   const [stateFilter, setStateFilter] = useState('Todos');
@@ -350,6 +350,10 @@ export default function App() {
         <span className="eyebrow">APRENDA A LER A ÁGUA</span>
         <h1>Guia de espécies</h1>
         <p className="muted">Orientações iniciais. A resposta dos peixes varia conforme o ambiente e a época.</p>
+        <div className="chapters">
+          <button className="primary-button" onClick={()=>onChapter(1)}>Capítulo 02 · Tambacu, pacu e matrinxã →</button>
+          <button className="primary-button" onClick={()=>onChapter(2)}>Capítulo 03 · Do pintado ao pirarucu →</button>
+        </div>
         <div className="species-grid">
           {species.map(item => <article key={item.name} className="species-card">
             {item.image ? <img src={item.guideImage || item.image} alt={'Peixe: ' + item.name} loading="lazy" /> : <div className="species-placeholder"><Icon name="fish" size={42} /></div>}
