@@ -397,7 +397,7 @@ export default function Journey({ quiz }) {
                     onClick={() => {
                       if (index === questions.length - 1) {
                         go('won');
-                        if (sound) play('Parabéns! Capítulo concluído!', true);
+                        if (sound) play(chapter ? 'Parabéns! Capítulo concluído!' : 'Agora você sabe o que testar no próximo arremesso.', true);
                       } else {
                         setIndex(index + 1);
                         if (sound) play(questions[index + 1][1]);
@@ -406,7 +406,7 @@ export default function Journey({ quiz }) {
                     }}
                   >
                     {index === questions.length - 1
-                      ? 'Concluir capítulo'
+                      ? (chapter ? 'Concluir capítulo' : 'Ver meu resultado')
                       : 'Próximo peixe'}{' '}
                     →
                   </button>
@@ -417,52 +417,46 @@ export default function Journey({ quiz }) {
           {step === 'won' && (
             <>
               <Celebration />
-              <div className="medal">
+              <div className="medal" style={chapter ? undefined : {margin: "0 auto 10px"}}>
                 <Icon name="trophy" size={54} />
               </div>
-              <small>Capítulo 0{chapter + 1} · Concluído</small>
-              <h1>
-                {score === questions.length
-                  ? 'Mandou bem!'
-                  : 'Teste na próxima pescaria'}
-              </h1>
-              <p>
-                Você acertou {score} de {questions.length} perguntas.{' '}
-                {chapter === 0
-                  ? 'Ainda há sete espécies em mais dois capítulos.'
-                  : 'Continue explorando o guia de espécies.'}
-              </p>
-              {!chapter && (
-                <div className="recap">
-                  <b>
-                    {missed
-                      ? 'Vale revisar · ' + missed[5]
-                      : 'Seu próximo desafio'}
-                  </b>
+              {chapter === 0 ? (
+                <>
+                  <small>Seu resultado · {score} de {questions.length}</small>
+                  <h1>O peixe parou de bater. <em>O que mudar primeiro?</em></h1>
                   <p>
-                    {missed
-                      ? missed[4]
-                      : 'Você percebeu as pistas dos três peixes. E se fosse um pacu ou um pintado? Conheça as outras sete espécies no guia.'}
+                    Trocar de isca, de ponto e de profundidade ao mesmo tempo
+                    pode custar uma manhã inteira sem você descobrir o que fez diferença.
                   </p>
-                </div>
+                  <div className="recap">
+                    <b>{missed ? 'Na próxima saída · ' + missed[5] : 'Você leu bem os sinais dos peixes'}</b>
+                    <p>{missed
+                      ? missed[4]
+                      : 'Agora leve esse olhar para a água. Mude uma coisa por vez e observe a reação do peixe antes do próximo ajuste.'}</p>
+                  </div>
+                  <p>
+                    Com o <strong>Rei da Pesca</strong>, consulte as dicas da espécie
+                    na beira da água e anote no diário o ajuste que funcionou.
+                    Quando voltar àquele ponto, você já sabe por onde começar.
+                  </p>
+                  <button className="catch" onClick={() => go('offer')}>
+                    Quero levar o guia para a pescaria →
+                  </button>
+                  <aside>Acesso vitalício · R$ 47 uma única vez</aside>
+                </>
+              ) : (
+                <>
+                  <small>Capítulo 0{chapter + 1} · Concluído</small>
+                  <h1>{score === questions.length ? 'Mandou bem!' : 'Teste na próxima pescaria'}</h1>
+                  <p>Você acertou {score} de {questions.length} perguntas. Continue explorando o guia de espécies.</p>
+                  <button className="catch" onClick={() => go('app')}>Voltar ao guia →</button>
+                  <button className="quiet" onClick={() => {
+                    setIndex(0);
+                    setAnswers([]);
+                    go('quiz');
+                  }}>Refazer capítulo</button>
+                </>
               )}
-              <button
-                className="catch"
-                onClick={() => go(chapter ? 'app' : 'offer')}
-              >
-                {chapter ? 'Voltar ao guia' : 'Conhecer o acesso vitalício'} →
-              </button>
-              <button
-                className="quiet"
-                onClick={() => {
-                  setIndex(0);
-
-                  setAnswers([]);
-                  go('quiz');
-                }}
-              >
-                Refazer capítulo
-              </button>
             </>
           )}
           {step === 'offer' && (
