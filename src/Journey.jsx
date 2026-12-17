@@ -6,28 +6,39 @@ const chapters = [
   [
     [
       2,
-      'Qual isca você testaria para a tilápia?',
-      ['Uma semente de girassol', 'Milho ou massa', 'Só frutas'],
+      'As tilápias beliscam a massa e o anzol volta limpo. O que testar primeiro?',
+      [
+        'Descer a isca até o fundo',
+        'Usar menos massa e deixar a ponta do anzol livre',
+        'Aumentar a bola de massa para durar mais',
+      ],
       1,
-      'Milho e massa são duas opções para começar.',
+      'Uma porção menor facilita a fisgada quando a tilápia só belisca. Se a massa se soltar no arremesso, ajuste também a consistência.',
+      'Tamanho da isca',
     ],
     [
       0,
-      'O que considerar na escolha da isca para o tambaqui?',
-      ['O local e a época', 'A marca da vara', 'A cor do barco'],
+      'Os tambaquis estão comendo ração na superfície. Sua isca está no fundo. O que mudar primeiro?',
+      [
+        'Regular a boia para apresentar a isca mais perto da superfície',
+        'Trocar a massa por fruta e manter a profundidade',
+        'Arremessar mais longe, ainda no fundo',
+      ],
       0,
-      'O que funciona em um pesqueiro pode mudar em outro.',
+      'Os peixes mostraram onde estão comendo. Teste essa altura antes de mudar a isca. Assim você descobre se a profundidade fez diferença.',
+      'Profundidade',
     ],
     [
       7,
-      'Antes de usar uma isca artificial para o tucunaré, o que conferir?',
+      'Um tucunaré segue a artificial até a margem, mas vira sem atacar. Como testar se o ritmo é o problema?',
       [
-        'O ranking de capturas',
-        'Apenas a previsão do tempo',
-        'As regras e os tamanhos permitidos',
+        'Trocar por uma isca menor da mesma cor',
+        'Mudar a cor e repetir o recolhimento',
+        'Repetir o trajeto com pequenas pausas',
       ],
       2,
-      'Respeite as regras e os tamanhos permitidos em cada local.',
+      'Uma pausa muda o ritmo e pode provocar o ataque. Mantenha a mesma isca e o mesmo trajeto para comparar as duas tentativas.',
+      'Ritmo de recolhimento',
     ],
   ],
   [
@@ -90,6 +101,33 @@ const chapters = [
       0,
       'Confirme a presença do pirarucu antes da viagem.',
     ],
+  ],
+];
+const checkoutUrl = import.meta.env.VITE_KIRVANO_CHECKOUT_URL;
+const faq = [
+  [
+    'Estou começando. Vou conseguir acompanhar?',
+    'Sim. Cada pergunta apresenta uma situação de pesca e explica a escolha sugerida, mesmo se você errar.',
+  ],
+  [
+    'O que recebo além do quiz gratuito?',
+    'Mais dois capítulos com sete espécies, o guia completo, a busca de pesqueiros, o diário, o ranking pessoal e as dicas do Rei Inteligente.',
+  ],
+  [
+    'Vou pagar todo mês?',
+    'Não. São R$ 47 uma única vez pelo acesso vitalício ao Rei da Pesca.',
+  ],
+  [
+    'Preciso instalar? Posso trocar de celular?',
+    'Use pelo navegador ou adicione à tela inicial. Para recuperar o acesso, use o e-mail e o código da venda. O diário e o ranking ficam no aparelho original.',
+  ],
+  [
+    'Como recebo o acesso?',
+    'Após a confirmação do pagamento na Kirvano, toque em “Já comprei” e informe o e-mail da compra e o código da venda.',
+  ],
+  [
+    'Como funciona a garantia de 7 dias?',
+    'Você pode solicitar o reembolso em até 7 dias após a compra. Localize o pedido na Kirvano e siga as instruções de reembolso.',
   ],
 ];
 const features = [
@@ -160,8 +198,22 @@ export default function Journey({ quiz }) {
   const [step, change] = useState(quiz ? 'start' : 'restore');
   const [sound, toggle] = useState(false);
   const [index, setIndex] = useState(0);
-  const [answer, select] = useState(null);
-  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const answer = answers[index] ?? null;
+  const score = questions.filter((q, i) => answers[i] === q[3]).length;
+  const missed = questions.find((q, i) => answers[i] !== q[3]);
+  const [previous, setPrevious] = useState('start');
+  function back() {
+    window.speechSynthesis?.cancel();
+    if (step === 'restore')
+      return quiz ? go(previous) : location.assign('/quiz');
+    if (step === 'offer') return go('won');
+    if (step === 'won') return go('quiz');
+    if (index > 0) {
+      setIndex(index - 1);
+      window.scrollTo(0, 0);
+    } else go(chapter ? 'app' : 'start');
+  }
   const [busy, wait] = useState(false);
   const [error, report] = useState('');
   const [code, setCode] = useState('');
@@ -208,8 +260,8 @@ export default function Journey({ quiz }) {
         guide={chapter > 0}
         onChapter={(n) => {
           startChapter(n);
-          select(null);
-          setScore(0);
+
+          setAnswers([]);
           setIndex(0);
           go('quiz');
         }}
@@ -219,6 +271,11 @@ export default function Journey({ quiz }) {
   return (
     <div className="journey">
       <header>
+        {!intro && step !== 'paid' && (
+          <button className="back" onClick={back}>
+            ← Voltar
+          </button>
+        )}
         <span className="wordmark" role="img" aria-label="Rei da Pesca" />
         <button
           className="quiet"
@@ -249,13 +306,13 @@ export default function Journey({ quiz }) {
             <>
               <small>Capítulo 01 · Grátis</small>
               <h1>
-                Domine a pesca
+                O peixe não fisga.
                 <br />
-                <em>isca por isca.</em>
+                <em>E agora?</em>
               </h1>
               <p>
-                Conheça três peixes, descubra o que usar e teste suas escolhas
-                no guia do Rei da Pesca.
+                Você trocaria a isca, a profundidade ou o jeito de recolher?
+                Teste suas escolhas em três situações de pesca.
               </p>
               <button
                 className="catch"
@@ -289,7 +346,7 @@ export default function Journey({ quiz }) {
                 <img src={fish.guideImage} alt={fish.name} />
                 <b>{fish.name}</b>
               </figure>
-              <p>{fish.description}</p>
+              {chapter > 0 && <p>{fish.description}</p>}
               <h2>{title}</h2>
               {options.map((option, i) => (
                 <button
@@ -306,8 +363,7 @@ export default function Journey({ quiz }) {
                           : '')
                   }
                   onClick={() => {
-                    select(i);
-                    if (i === right) setScore(score + 1);
+                    setAnswers([...answers.slice(0, index), i]);
                     if (sound)
                       play((i === right ? 'Acertou! ' : 'Quase! ') + tip);
                   }}
@@ -330,7 +386,6 @@ export default function Journey({ quiz }) {
                         go('won');
                         if (sound) play('Parabéns! Capítulo concluído!', true);
                       } else {
-                        select(null);
                         setIndex(index + 1);
                         if (sound) play(questions[index + 1][1]);
                         window.scrollTo(0, 0);
@@ -353,25 +408,43 @@ export default function Journey({ quiz }) {
                 <Icon name="trophy" size={54} />
               </div>
               <small>Capítulo 0{chapter + 1} · Concluído</small>
-              <h1>Boa, pescador!</h1>
+              <h1>
+                {score === questions.length
+                  ? 'Mandou bem!'
+                  : 'Teste na próxima pescaria'}
+              </h1>
               <p>
                 Você acertou {score} de {questions.length} perguntas.{' '}
                 {chapter === 0
                   ? 'Ainda há sete espécies em mais dois capítulos.'
                   : 'Continue explorando o guia de espécies.'}
               </p>
+              {!chapter && (
+                <div className="recap">
+                  <b>
+                    {missed
+                      ? 'Vale revisar · ' + missed[5]
+                      : 'Seu próximo desafio'}
+                  </b>
+                  <p>
+                    {missed
+                      ? missed[4]
+                      : 'Você percebeu as pistas dos três peixes. E se fosse um pacu ou um pintado? Conheça as outras sete espécies no guia.'}
+                  </p>
+                </div>
+              )}
               <button
                 className="catch"
                 onClick={() => go(chapter ? 'app' : 'offer')}
               >
-                {chapter ? 'Voltar ao guia' : 'Ver o que vem a seguir'} →
+                {chapter ? 'Voltar ao guia' : 'Conhecer o acesso vitalício'} →
               </button>
               <button
                 className="quiet"
                 onClick={() => {
                   setIndex(0);
-                  select(null);
-                  setScore(0);
+
+                  setAnswers([]);
                   go('quiz');
                 }}
               >
@@ -382,7 +455,21 @@ export default function Journey({ quiz }) {
           {step === 'offer' && (
             <>
               <small>Acesso vitalício</small>
-              <h1>Continue pescando.</h1>
+              <h1>
+                Leve o guia para <em>a próxima pescaria.</em>
+              </h1>
+              <div className="guarantee">
+                <div>
+                  7<span>DIAS</span>
+                </div>
+                <div>
+                  <b>Garantia de 7 dias</b>
+                  <aside>
+                    Experimente o app. Se preferir, peça o reembolso nesse
+                    prazo.
+                  </aside>
+                </div>
+              </div>
               {features.map(([icon, name, detail]) => (
                 <div className="benefit" key={name}>
                   <Icon name={icon} />
@@ -396,14 +483,29 @@ export default function Journey({ quiz }) {
                 Use pelo navegador ou adicione à tela inicial. Não precisa
                 instalar.
               </p>
-              <button
-                disabled={busy}
-                className="catch"
-                onClick={() => checkout()}
-              >
-                {busy ? 'Aguarde…' : 'Desbloquear tudo por R$ 47'}
-              </button>
-              <aside>Pagamento único · Sem mensalidades</aside>
+              <div className="faq">
+                <h2>Perguntas frequentes</h2>
+                {faq.map(([q, a]) => (
+                  <details key={q}>
+                    <summary>{q}</summary>
+                    <p>{a}</p>
+                  </details>
+                ))}
+              </div>
+              <div className="purchase">
+                <aside>
+                  Pagamento único · Acesso vitalício · Sem mensalidade
+                </aside>
+                {checkoutUrl ? (
+                  <button disabled={busy} className="catch" onClick={checkout}>
+                    Quero o Rei da Pesca por R$ 47 →
+                  </button>
+                ) : (
+                  <div className="previewPrice">
+                    <strong>R$ 47</strong> · Vendas em breve
+                  </div>
+                )}
+              </div>
             </>
           )}
           {step === 'restore' && (
@@ -454,14 +556,12 @@ export default function Journey({ quiz }) {
             <button
               disabled={busy}
               className="quiet"
-              onClick={() => go('restore')}
+              onClick={() => {
+                setPrevious(step);
+                go('restore');
+              }}
             >
               Já comprei · Acessar
-            </button>
-          )}
-          {step === 'restore' && !busy && (
-            <button className="quiet" onClick={() => location.assign('/quiz')}>
-              Voltar ao início
             </button>
           )}
         </section>
