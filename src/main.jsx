@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './Journey.jsx';
+import Journey from './Journey.jsx';
+import App from './App.jsx';
 import './styles.css';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -11,6 +12,11 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
+const quiz = /^\/quiz\/?$/.test(location.pathname);
+const paid = Boolean(import.meta.env.VITE_KIRVANO_CHECKOUT_URL);
+
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode><App /></React.StrictMode>
+  <React.StrictMode>
+    {quiz || paid ? <Journey quiz={quiz} /> : <App />}
+  </React.StrictMode>
 );

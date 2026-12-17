@@ -15,6 +15,7 @@ test('Kirvano: validar produto, preço, comprador, cookie e estorno', async (t) 
   });
   const token = 'k'.repeat(32);
   Object.assign(process.env, {
+    VITE_KIRVANO_CHECKOUT_URL: "https://example.org",
     KIRVANO_WEBHOOK_SECRET: token,
     ACCESS_SECRET: 'x'.repeat(32),
     KIRVANO_PRODUCT_ID: 'fish',

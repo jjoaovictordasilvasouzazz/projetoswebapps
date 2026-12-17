@@ -350,10 +350,10 @@ export default function App({guide,onChapter}) {
         <span className="eyebrow">APRENDA A LER A ÁGUA</span>
         <h1>Guia de espécies</h1>
         <p className="muted">Orientações iniciais. A resposta dos peixes varia conforme o ambiente e a época.</p>
-        <div className="chapters">
+        {onChapter && <div className="chapters">
           <button className="primary-button" onClick={()=>onChapter(1)}>Capítulo 02 · Tambacu, pacu e matrinxã →</button>
           <button className="primary-button" onClick={()=>onChapter(2)}>Capítulo 03 · Do pintado ao pirarucu →</button>
-        </div>
+        </div>}
         <div className="species-grid">
           {species.map(item => <article key={item.name} className="species-card">
             {item.image ? <img src={item.guideImage || item.image} alt={'Peixe: ' + item.name} loading="lazy" /> : <div className="species-placeholder"><Icon name="fish" size={42} /></div>}

@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido.' });
   }
 
-  if (!(await authorized(req).catch(() => false))) return res.status(401).json({error:'Recupere seu acesso para pesquisar.'});
+  if (process.env.VITE_KIRVANO_CHECKOUT_URL && !(await authorized(req).catch(() => false))) return res.status(401).json({error:'Recupere seu acesso para pesquisar.'});
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (!apiKey) {
     return res.status(503).json({

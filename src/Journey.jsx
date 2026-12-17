@@ -153,11 +153,11 @@ async function request(action, code, email) {
     throw Error(result.error || 'Não foi possível confirmar o acesso.');
   return result;
 }
-export default function Journey() {
+export default function Journey({ quiz }) {
   const [chapter, startChapter] = useState(0);
   const questions = chapters[chapter];
   const [email, setEmail] = useState('');
-  const [step, change] = useState('start');
+  const [step, change] = useState(quiz ? 'start' : 'restore');
   const [sound, toggle] = useState(false);
   const [index, setIndex] = useState(0);
   const [answer, select] = useState(null);
@@ -179,6 +179,7 @@ export default function Journey() {
       const data = await request(action, value, email);
 
       if (data.access) {
+        if (quiz && action === 'status') return location.replace('/');
         go(action === 'status' ? 'app' : 'paid');
         if (sound && action !== 'status') play('Acesso liberado!', true);
       }
@@ -190,7 +191,7 @@ export default function Journey() {
   }
   useEffect(() => {
     if (location.hash === '#acesso') go('restore');
-    pay('status');
+    if (import.meta.env.VITE_KIRVANO_CHECKOUT_URL) pay('status');
   }, []);
   function checkout() {
     try {
@@ -443,7 +444,7 @@ export default function Journey() {
                 Para entrar em outro navegador, use o e-mail e o código da venda
                 na Kirvano.
               </p>
-              <button className="catch" onClick={() => go('app')}>
+              <button className="catch" onClick={() => location.replace('/')}>
                 Entrar no Rei da Pesca →
               </button>
             </>
@@ -459,7 +460,7 @@ export default function Journey() {
             </button>
           )}
           {step === 'restore' && !busy && (
-            <button className="quiet" onClick={() => go('start')}>
+            <button className="quiet" onClick={() => location.assign('/quiz')}>
               Voltar ao início
             </button>
           )}

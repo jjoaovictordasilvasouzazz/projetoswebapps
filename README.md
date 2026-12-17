@@ -27,11 +27,13 @@ Use HTTPS. Depois, abra o endereço no celular para adicionar à tela inicial.
 
 ## Quiz e acesso vitalício
 
+O fluxo de venda fica em `/quiz`. Enquanto `VITE_KIRVANO_CHECKOUT_URL` estiver vazio, `/` preserva o aplicativo original aberto. Configurar o link e republicar ativa a exigência de licença na raiz e na API de pesqueiros. Configure primeiro a validação de vendas.
+
 O capítulo 01 é gratuito. O guia do aplicativo completo inclui os capítulos 02 e 03. O som é opcional e usa Web Audio e a voz pt-BR disponível no navegador. Os dados do diário, do ranking e dos pesqueiros salvos continuam locais. O orientador usa respostas predefinidas.
 
 ### Configuração da Kirvano na Vercel
 
-1. Crie na Kirvano uma oferta de pagamento único de R$ 47,00, sem assinatura. Configure a página de retorno para `https://SEU-DOMINIO/#acesso`. Oriente o comprador a guardar o código da venda e o e-mail usado no pedido.
+1. Crie na Kirvano uma oferta de pagamento único de R$ 47,00, sem assinatura. Configure a página de retorno para `https://SEU-DOMINIO/quiz#acesso`. Oriente o comprador a guardar o código da venda e o e-mail usado no pedido.
 2. Copie as variáveis de `.env.example` para as configurações do projeto na Vercel. Use `.env.local` apenas para desenvolvimento. Nunca publique os segredos.
 3. Preencha `KIRVANO_PRODUCT_ID` com o identificador do produto e gere dois segredos independentes com `openssl rand -hex 32`, um para `ACCESS_SECRET` e outro para `KIRVANO_WEBHOOK_SECRET`. Preserve o primeiro para manter as licenças existentes.
 4. Crie um banco Upstash Redis persistente sem expulsão de chaves, com backup, e configure `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`. O servidor guarda hashes de venda e e-mail sem expiração. Proteja os backups e o acesso ao banco.
