@@ -131,12 +131,25 @@ const faq = [
   ],
 ];
 const features = [
-  ['fish', 'Guia de peixes', 'Explore 10 espécies em 3 capítulos.'],
-  ['pin', 'Pesqueiros', 'Pesquise por cidade e estado e abra no Maps.'],
-  ['book', 'Meu diário', 'Registre suas pescarias neste aparelho.'],
-  ['trophy', 'Ranking pessoal', 'Compare suas capturas por pesqueiro.'],
-  ['spark', 'Rei Inteligente', 'Consulte orientações pré-definidas de pesca.'],
+  ['pin', 'Antes de sair · Onde pescar?', 'Busque pesqueiros por cidade e estado. Abra o endereço no Maps e consulte as iscas sugeridas no guia de 10 espécies.'],
+  ['fish', 'Na beira da água · O que mudar?', 'A tilápia só belisca? Relembre o teste com menos massa no anzol. Consulte também as dicas do Rei Inteligente.'],
+  ['book', 'Na volta · O que deu certo?', 'Anote no diário a isca, a profundidade e as capturas. Quando voltar ao mesmo lugar, você já sabe por onde começar.'],
+  ['trophy', 'Na próxima saída · Vale voltar?', 'Confira no ranking pessoal em quais pesqueiros você registrou mais capturas.'],
 ];
+
+function TripValue() {
+  const [trips, setTrips] = useState(10);
+  const average = (47 / trips).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
+  return <div className="trip-value">
+    <b>R$ 47 uma única vez</b>
+    <p>Em quantas pescarias você usaria o app?</p>
+    <div role="group" aria-label="Quantidade de pescarias">
+      {[5,10,20].map(n=><button key={n} aria-pressed={trips===n} onClick={()=>setTrips(n)}>{n} vezes</button>)}
+    </div>
+    <p aria-live="polite"><strong>{average}</strong> por pescaria</p>
+    <aside>É a média para {trips} saídas. O acesso é vitalício e não há cobrança por uso.</aside>
+  </div>;
+}
 let audio;
 function play(message, victory = false) {
   try {
@@ -456,8 +469,19 @@ export default function Journey({ quiz }) {
             <>
               <small>Acesso vitalício</small>
               <h1>
-                Leve o guia para <em>a próxima pescaria.</em>
+                Qual isca funcionou <em>da última vez?</em>
               </h1>
+              <p>Você lembra do peixe que pegou. E da isca, da profundidade e do lugar? Com o Rei da Pesca, cada saída deixa pistas para a próxima.</p>
+              {features.map(([icon, name, detail]) => (
+                <div className="benefit" key={name}>
+                  <Icon name={icon} />
+                  <div>
+                    <b>{name}</b>
+                    <aside>{detail}</aside>
+                  </div>
+                </div>
+              ))}
+              <TripValue />
               <div className="guarantee">
                 <div>
                   7<span>DIAS</span>
@@ -470,15 +494,6 @@ export default function Journey({ quiz }) {
                   </aside>
                 </div>
               </div>
-              {features.map(([icon, name, detail]) => (
-                <div className="benefit" key={name}>
-                  <Icon name={icon} />
-                  <div>
-                    <b>{name}</b>
-                    <aside>{detail}</aside>
-                  </div>
-                </div>
-              ))}
               <p>
                 Use pelo navegador ou adicione à tela inicial. Não precisa
                 instalar.

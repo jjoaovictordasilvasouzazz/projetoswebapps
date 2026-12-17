@@ -412,3 +412,16 @@
     display: none;
   }
 }
+.trip-value {
+  margin: 20px 0;
+  padding: 20px 14px;
+  background: linear-gradient(135deg,#173a26,#0a2218);
+  border: 1px solid #518458;
+  border-radius: 18px;
+}
+.trip-value b {font-size: 22px}
+.journey .trip-value p {margin: 12px 0}
+.trip-value [role=group] {display:flex;gap:6px}
+.trip-value button {flex:1;padding:13px 0;border-radius:12px;color:#def6e2;background:#254936;font-size:14px}
+.trip-value button[aria-pressed=true] {background:var(--lime);color:#102014}
+.trip-value strong {font-size:26px}
