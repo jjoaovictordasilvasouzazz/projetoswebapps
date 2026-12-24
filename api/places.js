@@ -27,8 +27,9 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
+  if (req.method === 'GET') return res.status(200).json({ available: Boolean(process.env.GOOGLE_MAPS_API_KEY) });
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Método não permitido.' });
   }
 
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
-      error: 'A busca do Google Maps ainda não está configurada. Adicione GOOGLE_MAPS_API_KEY nas variáveis de ambiente da Vercel.'
+      error: 'A busca interna está indisponível. Use a opção de abrir no Google Maps.'
     });
   }
 
@@ -49,6 +50,7 @@ export default async function handler(req, res) {
     }
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({error:'Informe uma cidade e estado válidos.'});
   const city = cleanText(body.city, 80);
   const state = cleanText(body.state, 2).toUpperCase();
   const searchTerm = cleanText(body.searchTerm, 80);
@@ -59,7 +61,7 @@ export default async function handler(req, res) {
 
   const textQuery = searchTerm
     ? `${searchTerm} pesqueiro em ${city}, ${stateNames[state]}, Brasil`
-    : `Pesqueiros de pesca esportiva em ${city}, ${stateNames[state]}, Brasil`;
+    : `Pesqueiros e pesque-pague em ${city}, ${stateNames[state]}, Brasil`;
 
   try {
     const googleResponse = await fetch('https://places.googleapis.com/v1/places:searchText', {
@@ -71,25 +73,32 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         textQuery,
-        includedType: 'fishing_pond',
-        strictTypeFiltering: true,
         languageCode: 'pt-BR',
         regionCode: 'BR',
         pageSize: 20
-      })
+      }),
+      signal: AbortSignal.timeout(12000)
     });
 
     if (!googleResponse.ok) {
       if (googleResponse.status === 400 || googleResponse.status === 403) {
         return res.status(502).json({
-          error: 'O Google Places recusou a consulta. Confira se a Places API (New) está habilitada e se a chave da Vercel está válida.'
+          error: 'Não foi possível consultar o Google Places. Abra a busca diretamente no Google Maps.'
         });
       }
       return res.status(502).json({ error: 'O Google Places está indisponível no momento. Tente novamente.' });
     }
 
     const result = await googleResponse.json();
-    return res.status(200).json({ places: Array.isArray(result.places) ? result.places : [] });
+    const places = Array.isArray(result.places) ? result.places : [];
+    const unique = new Map();
+    for (const place of places) {
+      if (typeof place?.id !== 'string' || !place.displayName?.text) continue;
+      let uri;
+      try { uri = new URL(place.googleMapsUri); } catch { uri = null; }
+      unique.set(place.id, { id: place.id, displayName: {text: String(place.displayName.text)}, formattedAddress: String(place.formattedAddress || ''), googleMapsUri: uri?.protocol === 'https:' && (uri.hostname === 'maps.google.com' || uri.hostname === 'www.google.com') ? uri.href : '' });
+    }
+    return res.status(200).json({ places: [...unique.values()] });
   } catch {
     return res.status(502).json({ error: 'Não foi possível conectar ao Google Places. Tente novamente.' });
   }
