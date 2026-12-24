@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { mapsSearchUrl } from './mapsSearch.js';
 
 const initialLocations = [
   { name: 'Pesqueiro demonstração – Minas Gerais', city: 'Belo Horizonte', state: 'MG', species: 'Tilápia, Tambaqui', status: 'Exemplo demonstrativo' },
@@ -65,6 +66,10 @@ export default function App({guide,onChapter}) {
   const [stateFilter, setStateFilter] = useState('Todos');
   const [googlePlaces, setGooglePlaces] = useState([]);
   const [placesLoading, setPlacesLoading] = useState(false);
+  const [placesAvailable, setPlacesAvailable] = useState(false);
+  const placesRequest = useRef(null);
+  const searchReady = cityQuery.trim().length >= 2 && stateFilter !== 'Todos';
+  const mapsUrl = mapsSearchUrl(cityQuery, stateFilter, query);
   const [placesError, setPlacesError] = useState('');
   const [hasPlacesSearch, setHasPlacesSearch] = useState(false);
   const [locations, setLocations] = useState(readLocations);
@@ -102,13 +107,36 @@ export default function App({guide,onChapter}) {
     !initialLocations.some(demo => demo.name === location.name)
   );
 
+  useEffect(() => {
+    if (page !== 'Explorar pesqueiros') return;
+    const controller = new AbortController();
+    fetch('/api/places', {signal: controller.signal, cache:'no-store'})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted) setPlacesAvailable(data?.available === true); })
+      .catch(() => { if (!controller.signal.aborted) setPlacesAvailable(false); });
+    return () => { controller.abort(); placesRequest.current?.abort(); placesRequest.current = null; setPlacesLoading(false); };
+  }, [page]);
+
+  function resetPlacesSearch() {
+    placesRequest.current?.abort();
+    placesRequest.current = null;
+    setPlacesLoading(false);
+    setGooglePlaces([]);
+    setHasPlacesSearch(false);
+    setPlacesError('');
+  }
+
   async function searchGooglePlaces(event) {
     event?.preventDefault();
-    if (!cityQuery.trim() || stateFilter === 'Todos') {
+    if (!searchReady) {
       setPlacesError('Informe sua cidade e selecione o estado para buscar no Google Maps.');
       return;
     }
 
+    if (!placesAvailable) { window.location.assign(mapsUrl); return; }
+    if (placesRequest.current) return;
+    const controller = new AbortController();
+    placesRequest.current = controller;
     setPlacesLoading(true);
     setPlacesError('');
     setHasPlacesSearch(true);
@@ -117,15 +145,16 @@ export default function App({guide,onChapter}) {
       const response = await fetch('/api/places', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({ city: cityQuery.trim(), state: stateFilter, searchTerm: query.trim() })
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Não foi possível buscar pesqueiros no Google Maps.');
-      setGooglePlaces(Array.isArray(data.places) ? data.places : []);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Não foi possível buscar pesqueiros dentro do aplicativo.');
+      if (placesRequest.current === controller) setGooglePlaces(Array.isArray(data.places) ? data.places : []);
     } catch (error) {
-      setPlacesError(error.message || 'Não foi possível buscar pesqueiros no Google Maps.');
+      if (!controller.signal.aborted && placesRequest.current === controller) setPlacesError('Não foi possível carregar os resultados agora. Use o link para buscar diretamente no Google Maps.');
     } finally {
-      setPlacesLoading(false);
+      if (placesRequest.current === controller) { placesRequest.current = null; setPlacesLoading(false); }
     }
   }
 
@@ -270,35 +299,39 @@ export default function App({guide,onChapter}) {
       {page === 'Explorar pesqueiros' && <section className="content-section">
         <span className="eyebrow">DIRETÓRIO NACIONAL</span>
         <h1>Pesqueiros perto de você</h1>
-        <p className="muted">Busque pesqueiros reais cadastrados no Google Maps usando sua cidade e estado. Os resultados abrem diretamente no Google Maps.</p>
+        <p className="muted">Informe a cidade e o estado. Você pode pesquisar por nome ou descobrir pesqueiros na região.</p>
+        <form onSubmit={searchGooglePlaces}>
         <div className="filters location-filters">
-          <input value={cityQuery} onChange={event => { setCityQuery(event.target.value); setGooglePlaces([]); setHasPlacesSearch(false); setPlacesError(''); }} placeholder="Sua cidade (ex.: Campinas)" aria-label="Filtrar por cidade" />
-          <input value={query} onChange={event => { setQuery(event.target.value); setGooglePlaces([]); setHasPlacesSearch(false); setPlacesError(''); }} placeholder="Nome do pesqueiro (opcional)" aria-label="Buscar por nome do pesqueiro" />
-          <select value={stateFilter} onChange={event => { setStateFilter(event.target.value); setGooglePlaces([]); setHasPlacesSearch(false); setPlacesError(''); }} aria-label="Filtrar por estado">
+          <input value={cityQuery} onChange={event => { setCityQuery(event.target.value); resetPlacesSearch(); }} required maxLength={80} minLength={2} placeholder="Sua cidade (ex.: Belo Horizonte)" aria-label="Filtrar por cidade" />
+          <input value={query} onChange={event => { setQuery(event.target.value); resetPlacesSearch(); }} maxLength={80} placeholder="Nome do pesqueiro (opcional)" aria-label="Buscar por nome do pesqueiro" />
+          <select value={stateFilter} onChange={event => { setStateFilter(event.target.value); resetPlacesSearch(); }} aria-label="Filtrar por estado">
             <option value="Todos">Todos os estados</option>{stateCodes.map(state => <option key={state} value={state}>{state}</option>)}
           </select>
         </div>
-        <button className="primary-button location-search-button" type="button" onClick={searchGooglePlaces} disabled={placesLoading || !cityQuery.trim() || stateFilter === 'Todos'}>
-          {placesLoading ? 'Buscando no Google Maps…' : 'Buscar pesqueiros reais'}
+        <button className="primary-button location-search-button" type="submit" disabled={placesLoading || !searchReady}>
+          {placesLoading ? 'Buscando pesqueiros…' : placesAvailable ? 'Buscar pesqueiros no app' : 'Buscar no Google Maps ↗'}
         </button>
+        </form>
+        {searchReady && <p><a className="google-place-link" href={mapsUrl} target="_blank" rel="noopener noreferrer">Abrir pesquisa completa no Google Maps ↗</a></p>}
         {placesError && <p className="places-error" role="alert">{placesError}</p>}
-        <section className="google-results-section" aria-live="polite">
+        {placesAvailable && <section className="google-results-section" aria-live="polite">
           <div className="google-results-heading">
             <h2>Resultados do Google Maps</h2>
             <span className="google-maps-attribution" translate="no">Google Maps</span>
           </div>
           {placesLoading && <p className="muted">Consultando pesqueiros para {cityQuery}, {stateFilter}…</p>}
-          {!placesLoading && hasPlacesSearch && !placesError && googlePlaces.length === 0 && <p className="muted">O Google Maps não encontrou pesqueiros nessa cidade. Tente outra cidade próxima.</p>}
-          {!placesLoading && !hasPlacesSearch && <p className="muted">Preencha cidade e estado e toque em “Buscar pesqueiros reais”.</p>}
+          {!placesLoading && hasPlacesSearch && !placesError && googlePlaces.length === 0 && <p className="muted">Nenhum resultado retornado aqui. Abra a pesquisa completa no Google Maps ou tente uma cidade próxima.</p>}
+          {!placesLoading && !hasPlacesSearch && <p className="muted">Preencha cidade e estado e toque em “Buscar pesqueiros no app”.</p>}
           {googlePlaces.length > 0 && <div className="location-grid google-location-grid">
             {googlePlaces.map(place => <article className="location-card google-place-card" key={place.id}>
               <div className="location-icon"><Icon name="pin" size={25} /></div>
               <h3>{place.displayName?.text || 'Pesqueiro'}</h3>
               <p>{place.formattedAddress || 'Endereço não informado'}</p>
-              {place.googleMapsUri && <a className="google-place-link" href={place.googleMapsUri} target="_blank" rel="noreferrer">Ver no Google Maps <span aria-hidden="true">↗</span></a>}
+              <a className="google-place-link" href={place.googleMapsUri || mapsSearchUrl(cityQuery, stateFilter, place.displayName?.text)} target="_blank" rel="noopener noreferrer">Ver no Google Maps <span aria-hidden="true">↗</span></a>
             </article>)}
           </div>}
-        </section>
+        </section>}
+        {!placesAvailable && <p className="muted">A pesquisa abre diretamente no Google Maps, sem custo de API. Lá você pode conferir fotos, avaliações, horários e rotas quando disponíveis.</p>}
         {savedLocations.length > 0 && <section className="local-directory-section">
           <h2>Locais enviados neste aparelho</h2>
           <p className="results-count" aria-live="polite">{savedLocations.length} {savedLocations.length === 1 ? 'local encontrado' : 'locais encontrados'}</p>
