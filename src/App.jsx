@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import FishingAssistant from './FishingAssistant.jsx';
 
 const initialLocations = [
   { name: 'Pesqueiro demonstração – Minas Gerais', city: 'Belo Horizonte', state: 'MG', species: 'Tilápia, Tambaqui', status: 'Exemplo demonstrativo' },
@@ -74,8 +75,6 @@ export default function App({guide,onChapter}) {
   });
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installHelp, setInstallHelp] = useState(false);
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState('');
   const [form, setForm] = useState({ name: '', city: '', state: 'MG', species: '' });
   const [diaryForm, setDiaryForm] = useState({ place: '', date: '', notes: '', fishCount: '', fishSpecies: '' });
 
@@ -188,16 +187,6 @@ export default function App({guide,onChapter}) {
     }, ...diary];
     setDiary(updated);
     setDiaryForm({ place: '', date: '', notes: '', fishCount: '', fishSpecies: '' });
-  }
-
-  function askGuide(event) {
-    event.preventDefault();
-    const questionText = question.toLowerCase();
-    let result = 'Observe a espécie presente, a profundidade, a temperatura, o horário e as regras do local. Comece com uma montagem simples e mude uma variável por vez. Nenhuma isca garante captura.';
-    if (questionText.includes('tilápia')) result = 'Para tilápia, consulte o que o pesqueiro costuma fornecer como alimento. Milho, massas e rações podem ser opções, mas teste pequenas variações e respeite as regras do local.';
-    else if (questionText.includes('tambaqui')) result = 'Para tambaqui, frutas, massas e rações são opções comuns em pesqueiros. Pergunte quais iscas são permitidas e observe em qual profundidade os peixes estão se alimentando.';
-    else if (questionText.includes('pacu')) result = 'Para pacu, frutas, sementes e massas podem ser alternativas. A preferência varia conforme o pesqueiro, então vale perguntar sobre a alimentação oferecida aos peixes.';
-    setAnswer(result);
   }
 
   return <div className="app-shell">
@@ -362,17 +351,7 @@ export default function App({guide,onChapter}) {
         </div>
       </section>}
 
-      {page === 'Rei Inteligente' && <section className="content-section narrow">
-        <span className="eyebrow">ORIENTAÇÃO PARA SUA PESCARIA</span>
-        <h1>Rei Inteligente</h1>
-        <p className="muted">Conte o que está acontecendo e receba uma orientação inicial. As respostas são demonstrativas e não substituem informações do pesqueiro.</p>
-        <form className="panel" onSubmit={askGuide}>
-          <label htmlFor="question">Qual é sua dúvida?</label>
-          <textarea id="question" rows="4" value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ex.: Estou tentando pegar tambaqui em um pesqueiro. O que posso observar?" />
-          <button className="primary-button">Enviar pergunta</button>
-        </form>
-        {answer && <article className="answer-card"><strong>Orientação do Rei</strong><p>{answer}</p></article>}
-      </section>}
+      {page === 'Rei Inteligente' && <FishingAssistant />}
 
       {page === 'Diário de pesca' && <section className="content-section narrow">
         <span className="eyebrow">SUAS MEMÓRIAS DE PESCARIA</span>
