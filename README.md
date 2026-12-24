@@ -23,13 +23,13 @@ Use HTTPS. Depois, abra o endereço no celular para adicionar à tela inicial.
 - Service worker com cache básico do app shell e recursos visitados.
 - Layout responsivo.
 - Botão de instalação e instruções para iPhone/Android.
-- Diretório demonstrativo, guia de espécies, orientador inicial e diário local.
+- Diretório demonstrativo, guia de espécies, assistente de pesca e diário local.
 
 ## Quiz e acesso vitalício
 
 O fluxo de venda fica em `/quiz`. Enquanto `VITE_KIRVANO_CHECKOUT_URL` estiver vazio, `/` preserva o aplicativo original aberto. Configurar o link e republicar ativa a exigência de licença na raiz e na API de pesqueiros. Configure primeiro a validação de vendas.
 
-O capítulo 01 é gratuito. O guia do aplicativo completo inclui os capítulos 02 e 03. O som é opcional e usa Web Audio e a voz pt-BR disponível no navegador. Os dados do diário, do ranking e dos pesqueiros salvos continuam locais. O orientador usa respostas predefinidas.
+O capítulo 01 é gratuito. O guia do aplicativo completo inclui os capítulos 02 e 03. O som é opcional e usa Web Audio e a voz pt-BR disponível no navegador. Os dados do diário, do ranking e dos pesqueiros salvos continuam locais. O Rei Inteligente oferece conversas com IA quando a integração estiver habilitada.
 
 ### Configuração da Kirvano na Vercel
 
@@ -50,3 +50,11 @@ A interface e os capítulos são distribuídos no JavaScript público. O bloquei
 ### Testes
 
 Use `npm run build` e `node --test`. O Vite sozinho executa a interface. Para testar as funções de servidor, use Vercel Dev ou um deploy de homologação.
+
+## Rei Inteligente com IA
+
+A aba conversa com o AI Gateway pelo servidor (`/api/assistant`) e exige uma licença válida mesmo quando a raiz está aberta. A interface não usa respostas simuladas. A conversa fica na sessão do navegador; perguntas e histórico recente são enviados ao provedor de IA. Não há consulta de clima, GPS ou internet pelo modelo.
+
+A IA vem desabilitada para evitar despesas sem autorização. Antes de ativar, valide o fluxo real de compra e licença, configure o Redis já usado pelo projeto, confirme o OIDC e o orçamento/limites financeiros no Vercel AI Gateway. Configure `AI_GATEWAY_MODEL` com um modelo compatível (padrão: `openai/gpt-4.1-mini`) e `FISHING_AI_ENABLED=true` somente após aprovar o gasto. Na Vercel, o OIDC é preferido; fora dela use `AI_GATEWAY_API_KEY` como segredo de servidor. Não use prefixo `VITE_` para credenciais da IA. Faça novo deploy.
+
+O endpoint limita a 10 consultas por licença por dia, 100 por dia no aplicativo e 1000 por mês (UTC), com reservas atômicas no Redis. Uma tentativa que chega ao modelo pode consumir a cota mesmo se falhar. Os limites são operacionais, não substituem um orçamento financeiro no provedor. Para homologar, use uma licença de teste válida em ambiente separado e faça uma consulta real somente após aprovar o consumo.
